@@ -10,6 +10,7 @@
  * 404 exactly as a missing one does, and nested references to it are removed.
  * On 26 October 2026 a draft was readable anonymously at /api/ric/v1/records/{slug}.
  * From 27 November 2026 the same holds for OAI-PMH and for the document the SPARQL graph is rebuilt from.
+ * From 28 November 2026 one test follows a published record through its withdrawal, surface by surface.
  */
 
 namespace Tests\Feature;
@@ -31,6 +32,7 @@ class PublishedOnlyTest extends TestCase
     private const NO_STATUS = 103;
     private const PUBLISHED_CHILD = 104;
     public const DRAFT_IMAGE = 201;
+    private const CHILD_IMAGE = 202;
 
     protected function setUp(): void
     {
@@ -99,6 +101,8 @@ class PublishedOnlyTest extends TestCase
         DB::table('status')->insert(['object_id' => self::DRAFT, 'type_id' => 158, 'status_id' => 159]);
         DB::table('object')->insert(['id' => self::DRAFT_IMAGE, 'class_name' => 'QubitDigitalObject']);
         DB::table('digital_object')->insert(['id' => self::DRAFT_IMAGE, 'object_id' => self::DRAFT, 'path' => 'a.jpg', 'mime_type' => 'image/jpeg']);
+        DB::table('object')->insert(['id' => self::CHILD_IMAGE, 'class_name' => 'QubitDigitalObject']);
+        DB::table('digital_object')->insert(['id' => self::CHILD_IMAGE, 'object_id' => self::PUBLISHED_CHILD, 'path' => 'b.jpg', 'mime_type' => 'image/jpeg']);
         Visibility::forget();
     }
 
@@ -257,5 +261,83 @@ class PublishedOnlyTest extends TestCase
 
         $this->assertStringContainsString('/informationobject/published-file', $doc);
         $this->assertStringNotContainsString('/informationobject/draft-file', $doc);
+    }
+    /**
+     * Withdrawal: a published record that is set back to draft leaves every public surface at once, on the next
+     * request, with no cache to clear (28 Nov 2026). Before, each surface shows it; after, each answers as for a
+     * record that never existed, and the record it sits under no longer names it. The SPARQL graph is the one
+     * surface with a delay: it changes at the next successful rebuild (test_the_graph_rebuild_leaves_out_hidden_descriptions).
+     */
+    public function test_a_withdrawn_record_leaves_every_public_surface(): void
+    {
+        Schema::table('information_object_i18n', fn ($t) => $t->text('scope_and_content')->nullable());
+        Schema::table('object', fn ($t) => $t->nullableTimestamps());
+        // The serializer reads some thirty AtoM tables; a stub gives the record answer, with the fonds naming its
+        // parts as the real one does. The visibility gate and the scrub under test are the real ones.
+        $serializer = new class extends RicSerializationService {
+            public function __construct()
+            {
+            }
+
+            public function serializeRecord(int $id, array $options = []): array
+            {
+                $slug = DB::table('slug')->where('object_id', $id)->value('slug');
+                $parts = DB::table('information_object')->join('slug', 'slug.object_id', '=', 'information_object.id')
+                    ->where('parent_id', $id)->pluck('slug')->map(fn ($s) => ['@id' => url("/informationobject/{$s}")])->all();
+
+                return ['@id' => url("/informationobject/{$slug}"), '@type' => 'rico:Record', 'rico:hasOrHadPart' => $parts];
+            }
+
+            public function addIscapCompliance(array $data, int $id, string $type): array
+            {
+                return $data;
+            }
+        };
+        $controller = new LinkedDataApiController();
+        \Closure::bind(fn () => $this->serializer = $serializer, $controller, LinkedDataApiController::class)();
+        $this->app->instance(LinkedDataApiController::class, $controller);
+        $host = parse_url(url('/'), PHP_URL_HOST);
+        $child = self::PUBLISHED_CHILD;
+        $oaiIds = function () {
+            preg_match_all('#<identifier>oai:[^:<]+:(\d+)</identifier>#', $this->get('/api/ric/v1/oai?verb=ListIdentifiers&metadataPrefix=oai_dc')->assertOk()->getContent(), $m);
+
+            return array_map('intval', $m[1]);
+        };
+        $surfaces = function () use ($host, $child, $oaiIds) {
+            return [
+                'record' => $this->getJson('/api/ric/v1/records/published-file')->status(),
+                'record by id' => $this->getJson("/api/ric/v1/records/{$child}")->status(),
+                'list' => in_array('Published file', array_column($this->getJson('/api/ric/v1/records')->json('openric:items'), 'rico:title'), true),
+                'autocomplete' => in_array('Published file', array_column($this->getJson('/api/ric/v1/autocomplete?q=published&types=Record')->json(), 'label'), true),
+                'parent names it' => in_array('published-file', array_column($this->getJson('/api/ric/v1/hierarchy/'.self::PUBLISHED)->json('children') ?? [], 'slug'), true),
+                'hierarchy' => $this->getJson("/api/ric/v1/hierarchy/{$child}")->status(),
+                'relations' => $this->getJson("/api/ric/v1/relations-for/{$child}")->status(),
+                '/id/ for data' => $this->get('/id/record/published-file', ['Accept' => 'application/ld+json'])->status(),
+                '/id/ for a browser' => $this->get("/id/record/{$child}", ['Accept' => 'text/html'])->status(),
+                'its IRI' => $this->get("/{$host}/informationobject/published-file", ['Accept' => 'application/ld+json'])->status(),
+                'OAI list' => in_array($child, $oaiIds(), true),
+                'OAI record' => !str_contains($this->get("/api/ric/v1/oai?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:{$host}:{$child}")->getContent(), 'idDoesNotExist'),
+                'its image' => Visibility::isHidden(self::CHILD_IMAGE) ? 404 : 'visible',
+                'its image by URL' => $this->getJson('/api/ric/v1/thumbnail/'.self::CHILD_IMAGE)->status() === 404 ? 404 : 'served',
+            ];
+        };
+
+        $before = $surfaces();
+        $this->assertSame([200, 200, true, true, true, 200], [$before['record'], $before['record by id'], $before['list'], $before['autocomplete'], $before['parent names it'], $before['hierarchy']]);
+        $this->assertSame([303, 303, 303], [$before['/id/ for data'], $before['/id/ for a browser'], $before['its IRI']]);
+        $this->assertTrue($before['OAI list'] && $before['OAI record']);
+        $this->assertSame('visible', $before['its image']);
+
+        // The archivist sets the record back to draft. Nothing else is done: no cache is cleared.
+        DB::table('status')->where('object_id', $child)->update(['status_id' => 159]);
+
+        $after = $surfaces();
+        $this->assertSame([
+            'record' => 404, 'record by id' => 404, 'list' => false, 'autocomplete' => false, 'parent names it' => false,
+            'hierarchy' => 404, 'relations' => 404, '/id/ for data' => 404, '/id/ for a browser' => 404, 'its IRI' => 404,
+            'OAI list' => false, 'OAI record' => false, 'its image' => 404, 'its image by URL' => 404,
+        ], $after);
+        $fonds = json_encode($this->getJson('/api/ric/v1/records/published-fonds')->assertOk()->json());
+        $this->assertStringNotContainsString('published-file', $fonds, 'the parent record no longer names it');
     }
 }

@@ -81,6 +81,18 @@ Stale means no success for 30 hours. When the check fails, read `storage/logs/sc
 
 Fuseki listens on `localhost:3030` only, with basic authentication from `.env`. Datasets: `openric` (live), `openric_staging` (disposable, for tests), `openric-model` and `ric`. The rebuild keeps seven N-Triples backups of the live graph in `storage/app/openric-graph/openric/`.
 
+### When a record is withdrawn
+
+Setting a record back to draft, or taking away its publication status, hides it at once from every surface that answers from the database: the record and its lists, autocomplete, the hierarchy and the record it sits under, its relations, `/id/` and its IRI (both answer 404, as for a record that never existed), OAI-PMH, exports, the graph viewer and its digital objects. Nothing needs clearing. `PublishedOnlyTest::test_a_withdrawn_record_leaves_every_public_surface` follows one record through its withdrawal; the export and graph viewer are checked by the other tests in `PublishedOnlyTest` and `GraphViewerVisibilityTest`.
+
+The public SPARQL graph is the exception. It is a copy, rebuilt at 03:00 each day, so a withdrawn record stays queryable there until the next successful rebuild: up to about a day. If a rebuild's check fails, the old graph is kept and the record stays until a rebuild succeeds; the freshness check reports the graph stale after 30 hours without a successful check. To remove a withdrawn record from SPARQL now, rebuild by hand:
+
+```
+cd /usr/share/nginx/OpenRiC && sudo -u www-data php artisan openric:rebuild-graph
+```
+
+The service description's `sparql_graph.built_at` then shows the new build.
+
 ## 7. API keys
 
 Mint keys with `openric:issue-key` (or `ric:mint-service-key` for the Heratio service key) and switch them off with `openric:revoke-key`. A raw key is shown once, at minting. Delete routes need the `delete` scope, not `write`.
