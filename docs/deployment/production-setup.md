@@ -66,6 +66,10 @@ To see how current the public graph is, read `sparql_graph` in the service descr
 
 `/api/ric/v1/health` lists every scheduled command under `scheduled`, with `last_success` and `stale` (true when it has not succeeded for 30 hours, or never has). It is recorded in `storage/app/openric-schedule/last-success.json` each time a scheduled command exits with 0, from v0.18.13.
 
+Something outside the host reads these too, because a scheduler that stops cannot report itself (it stopped silently from 28 September to 27 November 2026). The GitHub workflow `freshness.yml` in `openric/service` runs `bin/check-freshness` against the live service at 07:15 and 19:15 SAST. It fails, naming each cause, when the service does not answer, `/health` is not `ok`, a scheduled command is stale or has never succeeded, or `sparql_graph` is stale. GitHub emails a failed scheduled run to the person who last changed the workflow's schedule (Dr Johan Pieterse), and the run shows red on the repository's Actions page. Run it yourself at any time with `BASE=https://ric.theahg.co.za/api/ric/v1 bin/check-freshness`, or from the Actions page with "Run workflow". GitHub pauses scheduled workflows after 60 days with no commit to the repository, and the Actions page then says so: re-enable it there.
+
+Stale means no success for 30 hours. When the check fails, read `storage/logs/schedule.log` for the run, then `storage/logs/laravel-*.log`; a graph rebuild whose check failed keeps the old graph and raises a Workbench notification.
+
 | Command | When (SAST) | What it does |
 |---|---|---|
 | `openric:rebuild-graph` | 03:00 daily | Rebuilds the public SPARQL graph from the API serializer. It refuses the build if a `rico:` term is not in RiC-O 1.1, an `openricx:` term is not in the published extension ontology, or the size moves outside half to double the last build. |

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+#
+# Copyright (C) 2026 Johan Pieterse / Plain Sailing Information Systems
+# Email: johan@plainsailingisystems.co.za
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Reads the public service from outside, so a scheduler that stops cannot hide
+# it (it stopped silently from 28 September to 27 November 2026). Fails, and
+# says why, when the service is unreachable, /health is not ok, a scheduled
+# command is stale or has never succeeded, or the public SPARQL graph is stale.
+#
+# Usage: BASE=https://ric.theahg.co.za/api/ric/v1 bin/check-freshness
+# Exit 0 when current, 1 when stale or failing.
+set -uo pipefail
+BASE="${BASE:-https://ric.theahg.co.za/api/ric/v1}"
+problems=()
+
+health=$(curl -sf --retry 3 --max-time 20 -H 'Accept: application/json' "$BASE/health") || problems+=("GET /health did not answer")
+desc=$(curl -sf --retry 3 --max-time 20 -H 'Accept: application/json' "$BASE/") || problems+=("GET / did not answer")
+
+if [[ -n "${health:-}" ]]; then
+  [[ $(jq -r '.status // empty' <<<"$health") == ok ]] || problems+=("/health status is $(jq -r '.status // "missing"' <<<"$health")")
+  [[ $(jq -r '.scheduled | type' <<<"$health") == object ]] || problems+=("/health lists no scheduled commands")
+  while IFS=$'\t' read -r name last; do
+    problems+=("scheduled command $name is stale (last success: $last)")
+  done < <(jq -r '(.scheduled // {}) | if type == "object" then to_entries[] | select(.value.stale != false) | [.key, (.value.last_success // "never")] | @tsv else empty end' <<<"$health")
+fi
+if [[ -n "${desc:-}" ]]; then
+  [[ $(jq -r '.sparql_graph.stale' <<<"$desc") == false ]] || problems+=("the SPARQL graph is stale or unreported (built $(jq -r '.sparql_graph.built_at // "unknown"' <<<"$desc"), checked $(jq -r '.sparql_graph.checked_at // "unknown"' <<<"$desc"))")
+fi
+
+if [[ ${#problems[@]} -gt 0 ]]; then
+  echo "STALE: $BASE"
+  printf '  - %s\n' "${problems[@]}"
+  exit 1
+fi
+echo "current: $BASE (graph checked $(jq -r .sparql_graph.checked_at <<<"$desc"); $(jq -r '.scheduled | to_entries | map("\(.key) \(.value.last_success)") | join(", ")' <<<"$health"))"

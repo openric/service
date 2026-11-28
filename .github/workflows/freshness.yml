@@ -1,0 +1,40 @@
+name: Live service freshness
+
+# Reads the public reference service from GitHub, outside the host and its
+# scheduler, so a scheduler that stops cannot hide it. The host's scheduler
+# stopped silently from 28 September to 27 November 2026.
+#
+# Fails when the service is unreachable, /health is not ok, a scheduled
+# command is stale (no success in 30 hours, or never), or the public SPARQL
+# graph is stale. GitHub emails a failed scheduled run to the person who last
+# changed this file's schedule. GitHub pauses scheduled workflows after 60 days
+# with no commit to the repository; it says so on the Actions page.
+
+on:
+  schedule:
+    # 07:15 SAST, after the 03:00 graph rebuild and the 06:30 digest, and
+    # 19:15 SAST so a failure in the day is seen the same day.
+    - cron: '15 5 * * *'
+    - cron: '15 17 * * *'
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths: [ 'bin/check-freshness', 'tests/freshness/**', '.github/workflows/freshness.yml' ]
+  pull_request:
+    paths: [ 'bin/check-freshness', 'tests/freshness/**', '.github/workflows/freshness.yml' ]
+
+jobs:
+  check-test:
+    name: The check fails on every stale case
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/freshness/check-freshness-test.sh
+
+  live:
+    name: The live service is current
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: BASE=https://ric.theahg.co.za/api/ric/v1 bin/check-freshness
