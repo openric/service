@@ -27,7 +27,8 @@
  * withdrawal and the graph is replaced; if the API lists nothing and all of
  * them answer 404, the graph is cleared. Before this, a large withdrawal stayed
  * queryable in SPARQL with no end. --force accepts any size, as an operator's
- * decision.
+ * decision. Each entity found withdrawn goes into the tombstone register
+ * (Support\Tombstones), so the API answers 410 for it instead of 404.
  */
 
 namespace AhgRic\Console\Commands;
@@ -158,6 +159,7 @@ class RebuildGraph extends Command
         }
 
         $this->writeLast(['checksum' => $checksum, 'triples' => $triples, 'built_at' => date('c'), 'counts' => $counts, 'ids' => $ids]);
+        \AhgRic\Support\Tombstones::record($this->dataset, $gone['withdrawn'], $ids);
         $this->logOutcome('replaced' . ($gone['withdrawn'] ? ', ' . count($gone['withdrawn']) . ' withdrawn or deleted' : ''), $triples, $checksum, $started, $backup);
         return self::SUCCESS;
     }
@@ -208,6 +210,7 @@ class RebuildGraph extends Command
         }
         $checksum = hash('sha256', '');
         $this->writeLast(['checksum' => $checksum, 'triples' => 0, 'built_at' => date('c'), 'counts' => $counts, 'ids' => $ids]);
+        \AhgRic\Support\Tombstones::record($this->dataset, $withdrawn, $ids);
         $this->logOutcome('cleared, ' . count($withdrawn) . ' withdrawn or deleted', 0, $checksum, $started, $backup);
         return self::SUCCESS;
     }

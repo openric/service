@@ -16,6 +16,7 @@
 namespace AhgRic\Http\Middleware;
 
 use AhgRic\Support\ProblemDetails;
+use AhgRic\Support\Tombstones;
 use AhgRic\Support\Visibility;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +59,13 @@ class HideUnpublished
         }
 
         $response = $next($request);
+
+        // A withdrawn entity that was once published answers 410 with a stub, not 404 (Support\Tombstones).
+        if ($response->getStatusCode() === 404 && in_array($request->getMethod(), ['GET', 'HEAD'], true)
+            && preg_match('#^api/ric/v1/(' . implode('|', Tombstones::TYPES) . ')/([A-Za-z0-9_-]+)$#', $request->path(), $m)
+            && ($date = Tombstones::withdrawnAt($m[1], $m[2]))) {
+            return Tombstones::gone($m[1], $m[2], $date);
+        }
 
         if (!in_array($request->getMethod(), ['GET', 'HEAD'], true)
             || !$response instanceof JsonResponse

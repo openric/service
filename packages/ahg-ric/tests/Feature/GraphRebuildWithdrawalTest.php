@@ -97,6 +97,7 @@ class GraphRebuildWithdrawalTest extends TestCase
         $this->assertSame(0, $this->rebuild(['a'], 404, 300));
         $this->assertSame(['MOVE <urn:openric:staging> TO DEFAULT'], $this->updates);
         $this->assertSame(['a'], json_decode(file_get_contents($this->dir.'/last.json'), true)['ids']['records']);
+        $this->assertSame(['records/b', 'records/c', 'records/d'], array_keys(json_decode(file_get_contents($this->dir.'/withdrawn.json'), true)), 'the withdrawn records get tombstones');
     }
 
     public function test_a_collapse_with_records_still_answering_keeps_the_old_graph(): void

@@ -340,4 +340,39 @@ class PublishedOnlyTest extends TestCase
         $fonds = json_encode($this->getJson('/api/ric/v1/records/published-fonds')->assertOk()->json());
         $this->assertStringNotContainsString('published-file', $fonds, 'the parent record no longer names it');
     }
+
+    /**
+     * A record that was published and then withdrawn answers 410 with a stub, at the API, at /id/ and at its IRI; a
+     * draft that was never published still answers 404 like a missing record (29 Nov 2026, Support\Tombstones).
+     */
+    public function test_a_withdrawn_record_answers_410_and_a_never_published_draft_404(): void
+    {
+        config(['ahg-ric.fuseki.dataset' => 'test-tombstones']);
+        $dir = storage_path('app/openric-graph/test-tombstones');
+        @mkdir($dir, 0775, true);
+        \AhgRic\Support\Tombstones::record('test-tombstones', ['records/published-file'], []);
+        DB::table('status')->where('object_id', self::PUBLISHED_CHILD)->update(['status_id' => 159]);
+        $host = parse_url(url('/'), PHP_URL_HOST);
+
+        try {
+            $gone = $this->getJson('/api/ric/v1/records/published-file')->assertStatus(410);
+            $this->assertSame('https://openric.org/errors/withdrawn', $gone->json('type'));
+            $this->assertSame('records/published-file', $gone->json('entity'));
+            $this->assertArrayNotHasKey('rico:title', $gone->json());
+            $this->assertStringNotContainsString('Published file', $gone->getContent(), 'the stub names no content');
+            $this->get('/id/record/published-file', ['Accept' => 'application/ld+json'])->assertStatus(410);
+            $this->get("/{$host}/informationobject/published-file", ['Accept' => 'application/ld+json'])->assertStatus(410);
+
+            $this->getJson('/api/ric/v1/records/draft-file')->assertNotFound();
+            $this->get('/id/record/draft-file', ['Accept' => 'application/ld+json'])->assertNotFound();
+            $this->getJson('/api/ric/v1/records/no-such-record')->assertNotFound();
+
+            // Published again: the register drops it, and the record answers once more.
+            \AhgRic\Support\Tombstones::record('test-tombstones', [], ['records' => ['published-file']]);
+            $this->assertNull(\AhgRic\Support\Tombstones::withdrawnAt('records', 'published-file'));
+        } finally {
+            array_map('unlink', glob($dir.'/*') ?: []);
+            @rmdir($dir);
+        }
+    }
 }

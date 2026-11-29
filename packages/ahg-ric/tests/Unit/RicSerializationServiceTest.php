@@ -28,6 +28,7 @@ namespace Tests\Unit;
 use AhgRic\Services\RicSerializationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class RicSerializationServiceTest extends TestCase
@@ -87,6 +88,26 @@ class RicSerializationServiceTest extends TestCase
         
         $this->assertIsArray($result);
         $this->assertArrayHasKey('error', $result);
+    }
+
+    /**
+     * A record names the record set it sits in, so a store with no reasoner holds the hierarchy (29 Nov 2026: the
+     * public SPARQL graph had no hierarchy at all). AtoM's root is not a parent.
+     */
+    public function test_a_record_names_its_parent_and_the_root_is_not_one(): void
+    {
+        foreach (['parent_id', 'lft', 'rgt', 'identifier'] as $c) {
+            if (! Schema::hasColumn('information_object', $c)) {
+                Schema::table('information_object', fn ($t) => $t->string($c)->nullable());
+            }
+        }
+        DB::table('information_object')->insert([['id' => 1, 'parent_id' => null], ['id' => 10, 'parent_id' => 1], ['id' => 11, 'parent_id' => 10]]);
+        DB::table('slug')->insert([['object_id' => 10, 'slug' => 'the-fonds'], ['object_id' => 11, 'slug' => 'the-file']]);
+        $file = $this->withEmptyTables(fn () => $this->service->serializeRecord(11));
+        $this->assertSame(['@id' => url('/informationobject/the-fonds')], $file['rico:isOrWasIncludedIn'] ?? null, json_encode($file));
+        $this->assertSame($file['rico:isOrWasIncludedIn'], $file['rico:isDirectlyIncludedIn']);
+        $fonds = $this->withEmptyTables(fn () => $this->service->serializeRecord(10));
+        $this->assertArrayNotHasKey('rico:isOrWasIncludedIn', $fonds);
     }
 
     /**
@@ -150,5 +171,43 @@ class RicSerializationServiceTest extends TestCase
         $result = $this->service->exportRecordSet(999999);
         
         $this->assertIsArray($result);
+    }
+    /**
+     * Runs $call, creating each AtoM table or column it reads as an empty one, until it runs. The serializer reads
+     * some thirty tables; the test is about the hierarchy, so the rest only have to exist.
+     */
+    private function withEmptyTables(callable $call)
+    {
+        for ($i = 0; $i < 80; $i++) {
+            try {
+                return $call();
+            } catch (\Illuminate\Database\QueryException $e) {
+                if (preg_match('/no such table: (\w+)/', $e->getMessage(), $m)) {
+                    Schema::create($m[1], function ($t) {
+                        $t->id();
+                    });
+                } elseif (preg_match('/no such column: (?:(\w+)\.)?(\w+)/', $e->getMessage(), $m) && preg_match('/from "(\w+)"(?: as "'.preg_quote($m[1] ?: 'x', '/').'")?/', $e->getSql(), $from)) {
+                    $table = $this->tableFor($e->getSql(), $m[1]);
+                    Schema::table($table, fn ($t) => $t->string($m[2])->nullable());
+                } else {
+                    throw $e;
+                }
+            }
+        }
+        $this->fail('too many missing tables');
+    }
+
+    /** The table an alias in $sql stands for ("from x as a", "join x as a"), or the alias itself. */
+    private function tableFor(string $sql, string $alias): string
+    {
+        if ($alias !== '' && preg_match('/"(\w+)" as "'.preg_quote($alias, '/').'"/', $sql, $m)) {
+            return $m[1];
+        }
+        if ($alias !== '') {
+            return $alias;
+        }
+        preg_match('/from "(\w+)"/', $sql, $m);
+
+        return $m[1];
     }
 }

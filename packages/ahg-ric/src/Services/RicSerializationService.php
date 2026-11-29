@@ -270,6 +270,17 @@ class RicSerializationService
             $record['rico:includesOrIncluded'] = $children;
         }
 
+        // The record set it sits in, as the mapping's "(Parent)" row gives it, written on the record itself so a store
+        // with no reasoner holds the hierarchy (29 Nov 2026: the public SPARQL graph had none). rico:isDirectlyIncludedIn
+        // is RiC-O 1.1's direct form, which a path query (^rico:isDirectlyIncludedIn+) follows down the tree. AtoM's root
+        // (id 1) is the tree's anchor, not a parent. A hidden parent is scrubbed from the answer like any hidden reference.
+        if (!empty($io->parent_id) && (int) $io->parent_id !== 1) {
+            $parentSlug = DB::table('slug')->where('object_id', (int) $io->parent_id)->value('slug');
+            $parentUri = ['@id' => $this->baseUri . '/informationobject/' . ($parentSlug ?? $io->parent_id)];
+            $record['rico:isOrWasIncludedIn'] = $parentUri;
+            $record['rico:isDirectlyIncludedIn'] = $parentUri;
+        }
+
         return $record;
     }
 

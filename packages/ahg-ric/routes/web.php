@@ -172,8 +172,13 @@ Route::get('/id/{kind}/{id}', function (string $kind, string $id) use ($openricB
         abort(404);
     }
 
-    // An unpublished entity answers as a missing one: no redirect that names its slug.
+    // An unpublished entity answers as a missing one: no redirect that names its slug. One that was published and
+    // has been withdrawn answers 410 with a stub (Support\Tombstones).
+    // A deleted entity is not hidden: it is sent on to the API, which answers 410 for it there.
     if (\AhgRic\Support\Visibility::isHiddenKey($id)) {
+        if ($date = \AhgRic\Support\Tombstones::withdrawnAt($apiType, $id)) {
+            return \AhgRic\Support\Tombstones::gone($apiType, $id, $date);
+        }
         abort(404);
     }
 
@@ -248,7 +253,11 @@ Route::get('/{instance}/{type}/{key}', function (string $instance, string $type,
         abort(404);
     }
 
+    // A deleted entity is not hidden: it is sent on to the API, which answers 410 for it there.
     if (\AhgRic\Support\Visibility::isHiddenKey($key)) {
+        if ($date = \AhgRic\Support\Tombstones::withdrawnAt($apiType, $key)) {
+            return \AhgRic\Support\Tombstones::gone($apiType, $key, $date);
+        }
         abort(404);
     }
 

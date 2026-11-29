@@ -93,6 +93,10 @@ cd /usr/share/nginx/OpenRiC && sudo -u www-data php artisan openric:rebuild-grap
 
 The service description's `sparql_graph.built_at` then shows the new build.
 
+From v0.18.16 a withdrawn record gets a tombstone. Each rebuild notes the entities that were in the last published graph and now answer 404, in `storage/app/openric-graph/<dataset>/withdrawn.json`. From then on the record answers `410 Gone` at its API address, at `/id/` and at its IRI, with a short problem document (`https://openric.org/errors/withdrawn`) that gives the date and names no content. A draft that was never published is never noted, so it still answers 404 like a missing record. If a record is published again, the next rebuild drops it from the register and it answers normally. To withdraw a tombstone by hand, remove its line from the file.
+
+From v0.18.16 each record also names the record set it sits in (`rico:isOrWasIncludedIn` and `rico:isDirectlyIncludedIn`), so the public SPARQL graph holds the hierarchy. Before that it held none. The SPARQL Access profile (section 4.4) lists the direction in which each relation is written.
+
 ## 7. API keys
 
 Mint keys with `openric:issue-key` (or `ric:mint-service-key` for the Heratio service key) and switch them off with `openric:revoke-key`. A raw key is shown once, at minting. Delete routes need the `delete` scope, not `write`.
