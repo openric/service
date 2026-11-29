@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.16 — 2026-11-29
+
+- Alignment: each record names the record set it sits in (rico:isOrWasIncludedIn and rico:isDirectlyIncludedIn), so the public SPARQL graph holds the hierarchy; a record published and then withdrawn answers 410 with a stub naming no content, a never-published draft still 404
 ## v0.18.15 — 2026-11-29
 
 - Security: a large withdrawal leaves the public SPARQL graph; the rebuild accepts a shrink when every entity that dropped out answers 404, still refuses a collapse with entities still answering, and clears the graph when everything is withdrawn
