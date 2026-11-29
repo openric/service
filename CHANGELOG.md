@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.15 — 2026-11-29
+
+- Security: a large withdrawal leaves the public SPARQL graph; the rebuild accepts a shrink when every entity that dropped out answers 404, still refuses a collapse with entities still answering, and clears the graph when everything is withdrawn
 ## v0.18.14 — 2026-11-27
 
 - Defect: /health listed no scheduled commands on live, because a web request never loads routes/console.php; the ledger now loads the schedule
