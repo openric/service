@@ -38,4 +38,4 @@ From the daily plan (`~/.local/state/ahg-world-plan/openric/plan.md`), none appr
 - **Withdrawal reaching SPARQL sooner:** Heratio or PSIS would trigger a graph rebuild when a record's status changes; a handover to those projects.
 - **Workspace's pinned shapes** (`resources/shapes/openric-0.56.0`) take the v0.61.9 prefix fix at their next update.
 - **ICA RiC-ResourceList:** EGAD to merge pull requests #72 and #73.
-- **Archivist questions in the probe** (from ArCo's competency questions, starting with Kuboyama's 15 queries): conformance work, so the freeze allows it now.
+- **Archivist questions in the probe**: done in spec v0.61.11 (29 Nov 2026), twelve advisory questions, all answered by the reference service.
