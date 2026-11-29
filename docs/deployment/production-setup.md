@@ -79,7 +79,7 @@ Stale means no success for 30 hours. When the check fails, read `storage/logs/sc
 
 ## 6. Fuseki
 
-Fuseki listens on `localhost:3030` only, with basic authentication from `.env`. Datasets: `openric` (live), `openric_staging` (disposable, for tests), `openric-model` and `ric`. The rebuild keeps seven N-Triples backups of the live graph in `storage/app/openric-graph/openric/`.
+Fuseki runs in the Docker container `fuseki` and listens on `127.0.0.1:3030` and on `192.168.122.1:3030`, the libvirt bridge, so the virtual machines on this host (heratio-dev among them) can reach the shared store. No web proxy reaches it. Queries need no login. Every write needs basic authentication (OpenRiC's comes from `.env`): SPARQL Update only at `/<dataset>/update` and Graph Store writes only at `/<dataset>/data`. From 29 November 2026 a dataset's own address answers reads only; until then it took updates and writes without a login. Each dataset's configuration is in `/var/lib/fuseki/configuration/`, with the copy from before that change kept as `*.ttl.pre-root-writes-20261129`. Datasets: `openric` (live), `openric_staging` (disposable, for tests), `openric-model` and `ric`. The rebuild keeps seven N-Triples backups of the live graph in `storage/app/openric-graph/openric/`.
 
 ### When a record is withdrawn
 
