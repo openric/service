@@ -72,7 +72,7 @@ Stale means no success for 30 hours. When the check fails, read `storage/logs/sc
 
 | Command | When (SAST) | What it does |
 |---|---|---|
-| `openric:rebuild-graph` | 03:00 daily | Rebuilds the public SPARQL graph from the API serializer. It refuses the build if a `rico:` term is not in RiC-O 1.1, an `openricx:` term is not in the published extension ontology, or the size moves outside half to double the last build. |
+| `openric:rebuild-graph` | 03:00 daily | Rebuilds the public SPARQL graph from the API serializer. It refuses the build if a `rico:` term is not in RiC-O 1.1, an `openricx:` term is not in the published extension ontology, or the size moves outside half to double the last build. A shrink below half is accepted when every entity that dropped out of the build answers 404 (withdrawn or deleted), from v0.18.15; if any still answers, the API's lists broke and the old graph is kept. When every entity is withdrawn, the graph is cleared. `--force` accepts any size. |
 | `openric:daily-digest` | 06:30 daily | Sends the daily digest |
 
 : Scheduled commands
@@ -85,7 +85,7 @@ Fuseki listens on `localhost:3030` only, with basic authentication from `.env`. 
 
 Setting a record back to draft, or taking away its publication status, hides it at once from every surface that answers from the database: the record and its lists, autocomplete, the hierarchy and the record it sits under, its relations, `/id/` and its IRI (both answer 404, as for a record that never existed), OAI-PMH, exports, the graph viewer and its digital objects. Nothing needs clearing. `PublishedOnlyTest::test_a_withdrawn_record_leaves_every_public_surface` follows one record through its withdrawal; the export and graph viewer are checked by the other tests in `PublishedOnlyTest` and `GraphViewerVisibilityTest`.
 
-The public SPARQL graph is the exception. It is a copy, rebuilt at 03:00 each day, so a withdrawn record stays queryable there until the next successful rebuild: up to about a day. If a rebuild's check fails, the old graph is kept and the record stays until a rebuild succeeds; the freshness check reports the graph stale after 30 hours without a successful check. To remove a withdrawn record from SPARQL now, rebuild by hand:
+The public SPARQL graph is the exception. It is a copy, rebuilt at 03:00 each day, so a withdrawn record stays queryable there until the next successful rebuild: up to about a day. A large withdrawal is no exception: from v0.18.15 the rebuild accepts a graph that shrinks because records were withdrawn, and clears the graph if all were. Before that, a graph under half its last size was refused and kept, so the withdrawn records stayed. If a rebuild's check fails for another reason, the old graph is kept and the record stays until a rebuild succeeds; the freshness check reports the graph stale after 30 hours without a successful check. To remove a withdrawn record from SPARQL now, rebuild by hand:
 
 ```
 cd /usr/share/nginx/OpenRiC && sudo -u www-data php artisan openric:rebuild-graph

@@ -20,6 +20,14 @@
  * the current default graph, and replace the default graph with the staging
  * graph in one SPARQL Update. A failed check leaves the old graph in place
  * and the staging graph for inspection.
+ *
+ * Withdrawals (29 Nov 2026): a graph under half the last one's size is refused
+ * as a likely collapse, unless every entity the last build held and this one
+ * does not now answers 404 (withdrawn or deleted). Then the shrink is the
+ * withdrawal and the graph is replaced; if the API lists nothing and all of
+ * them answer 404, the graph is cleared. Before this, a large withdrawal stayed
+ * queryable in SPARQL with no end. --force accepts any size, as an operator's
+ * decision.
  */
 
 namespace AhgRic\Console\Commands;
@@ -36,7 +44,7 @@ class RebuildGraph extends Command
         {--dry-run : Build and check the graph and write it to a file; change nothing in Fuseki}
         {--dataset= : Fuseki dataset to rebuild (default: ahg-ric.fuseki.dataset)}
         {--out= : Also write the JSON-LD document to this file}
-        {--force : Replace the graph even if it has not changed since the last build}';
+        {--force : Replace the graph even if it has not changed since the last build, and whatever its size}';
 
     protected $description = 'Rebuild the public SPARQL graph from the API serializer';
 
@@ -71,9 +79,17 @@ class RebuildGraph extends Command
         }
         $started = microtime(true);
 
-        [$context, $docs, $counts, $skipped] = $this->collect();
+        [$context, $docs, $counts, $skipped, $ids] = $this->collect();
         $this->line('Entities: ' . json_encode($counts) . ($skipped ? ", skipped (no 200): $skipped" : ''));
+        $last = $this->lastBuild();
+        $gone = $this->withdrawn($last, $ids);
+        if ($gone['still answering']) {
+            $this->warn(count($gone['still answering']) . ' entities of the last build are no longer listed but still answer, e.g. ' . implode(', ', array_slice($gone['still answering'], 0, 3)));
+        }
         if (!$docs) {
+            if ($last && $gone['withdrawn'] && !$gone['still answering'] && !$this->option('dry-run')) {
+                return $this->clearWithdrawn($gone['withdrawn'], $ids, $counts, $started);
+            }
             return $this->failWith('the API returned no entities');
         }
 
@@ -87,7 +103,6 @@ class RebuildGraph extends Command
             $this->warn(count($badIds) . ' identifiers outside the API scheme, e.g. ' . implode(', ', array_slice($badIds, 0, 3)));
         }
 
-        $last = $this->lastBuild();
         $out = $this->option('out') ?: ($this->option('dry-run') ? $this->stateDir . '/dry-run-' . date('Ymd-His') . '.jsonld' : null);
         if ($out) {
             file_put_contents($out, $json);
@@ -103,6 +118,9 @@ class RebuildGraph extends Command
             return $this->failWith('identifiers outside the API scheme');
         }
         if ($last && $last['checksum'] === $checksum && !$this->option('force')) {
+            if (!isset($last['ids'])) {
+                $this->writeLast($last + ['ids' => $ids]);
+            }
             $this->logOutcome('no change', $last['triples'], $checksum, $started);
             return self::SUCCESS;
         }
@@ -115,7 +133,7 @@ class RebuildGraph extends Command
             return $this->failWith('loading the staging graph failed: HTTP ' . $put->status() . ' ' . substr($put->body(), 0, 300));
         }
         $triples = $this->count('GRAPH <' . self::STAGING . '> { ?s ?p ?o }');
-        $problems = $this->check($triples, $last);
+        $problems = $this->check($triples, $last, $gone);
         if ($problems) {
             return $this->failWith(implode('; ', $problems) . ' - the old graph is unchanged and the staging graph <' . self::STAGING . '> is kept for inspection');
         }
@@ -139,10 +157,58 @@ class RebuildGraph extends Command
             return $this->failWith("the default graph holds $now triples after the swap, expected $triples; backup at $backup");
         }
 
-        file_put_contents($this->stateDir . '/last.json', json_encode([
-            'checksum' => $checksum, 'triples' => $triples, 'built_at' => date('c'), 'counts' => $counts,
-        ], JSON_PRETTY_PRINT));
-        $this->logOutcome('replaced', $triples, $checksum, $started, $backup);
+        $this->writeLast(['checksum' => $checksum, 'triples' => $triples, 'built_at' => date('c'), 'counts' => $counts, 'ids' => $ids]);
+        $this->logOutcome('replaced' . ($gone['withdrawn'] ? ', ' . count($gone['withdrawn']) . ' withdrawn or deleted' : ''), $triples, $checksum, $started, $backup);
+        return self::SUCCESS;
+    }
+
+    private function writeLast(array $build): void
+    {
+        file_put_contents($this->stateDir . '/last.json', json_encode($build, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    }
+
+    /**
+     * Entities the last build held and this one does not, split by what the API answers for them now: 404 means
+     * withdrawn or deleted; anything else means the lists left out an entity that is still there. A last build
+     * recorded before 29 Nov 2026 holds no ids, so nothing is explained and the size check applies as before.
+     *
+     * @return array{withdrawn: string[], still answering: string[]} "type/key" each
+     */
+    private function withdrawn(?array $last, array $ids): array
+    {
+        $out = ['withdrawn' => [], 'still answering' => []];
+        $api = app(LinkedDataApiController::class);
+        foreach ($last['ids'] ?? [] as $type => $keys) {
+            if (!isset(self::TYPES[$type])) {
+                continue;
+            }
+            [, $show, $key] = self::TYPES[$type];
+            foreach (array_diff($keys, $ids[$type] ?? []) as $k) {
+                $status = $api->$show($key === 'id' ? (int) $k : (string) $k)->getStatusCode();
+                $out[$status === 404 ? 'withdrawn' : 'still answering'][] = "$type/$k";
+            }
+        }
+        return $out;
+    }
+
+    /** Every entity of the last build is withdrawn or deleted: back up the graph and clear it. */
+    private function clearWithdrawn(array $withdrawn, array $ids, array $counts, float $started): int
+    {
+        $backup = $this->stateDir . '/backup-' . date('Ymd-His') . '.nt';
+        $dump = Http::withBasicAuth(...$this->auth)->timeout(300)->withHeaders(['Accept' => 'application/n-triples'])
+            ->get($this->fuseki . '/' . $this->dataset . '/data?default');
+        if (!$dump->successful()) {
+            return $this->failWith('backing up the default graph failed: HTTP ' . $dump->status());
+        }
+        file_put_contents($backup, $dump->body());
+        $this->pruneBackups(7);
+        $clear = $this->update('CLEAR DEFAULT');
+        if (!$clear->successful()) {
+            return $this->failWith('clearing the graph failed: HTTP ' . $clear->status() . "; backup at $backup");
+        }
+        $checksum = hash('sha256', '');
+        $this->writeLast(['checksum' => $checksum, 'triples' => 0, 'built_at' => date('c'), 'counts' => $counts, 'ids' => $ids]);
+        $this->logOutcome('cleared, ' . count($withdrawn) . ' withdrawn or deleted', 0, $checksum, $started, $backup);
         return self::SUCCESS;
     }
 
@@ -154,8 +220,10 @@ class RebuildGraph extends Command
         $docs = [];
         $counts = [];
         $skipped = 0;
+        $ids = [];
         foreach (self::TYPES as $type => [$list, $show, $key]) {
             $counts[$type] = 0;
+            $ids[$type] = [];
             for ($page = 1; ; $page++) {
                 $request = Request::create('/api/ric/v1/' . $type, 'GET', ['page' => $page, 'limit' => 200]);
                 app()->instance('request', $request);
@@ -183,13 +251,14 @@ class RebuildGraph extends Command
                     unset($doc['@context']);
                     $docs[] = $doc;
                     $counts[$type]++;
+                    $ids[$type][] = $segment;
                 }
                 if (count($items) < 200) {
                     break;
                 }
             }
         }
-        return [$context, $docs, $counts, $skipped];
+        return [$context, $docs, $counts, $skipped, $ids];
     }
 
     /** Every IRI-valued @id must use the API's scheme, not the old /entity/ or /default/ ones. */
@@ -204,14 +273,19 @@ class RebuildGraph extends Command
         return array_keys($bad);
     }
 
-    private function check(int $triples, ?array $last): array
+    private function check(int $triples, ?array $last, array $gone): array
     {
         $problems = [];
         if ($triples === 0) {
             $problems[] = 'the staging graph is empty';
         }
-        if ($last && $last['triples'] > 0 && ($triples < $last['triples'] * 0.5 || $triples > $last['triples'] * 2)) {
-            $problems[] = "the staging graph has $triples triples against {$last['triples']} in the last build, outside the expected band";
+        // A shrink is accepted when every entity that dropped out answers 404 (withdrawn or deleted).
+        $explained = $gone['withdrawn'] && !$gone['still answering'];
+        $tooSmall = $triples < ($last['triples'] ?? 0) * 0.5 && !$explained;
+        $tooLarge = $last && $last['triples'] > 0 && $triples > $last['triples'] * 2;
+        if (($tooSmall || $tooLarge) && !$this->option('force')) {
+            $problems[] = "the staging graph has $triples triples against {$last['triples']} in the last build, outside the expected band"
+                . ($tooSmall && $gone['still answering'] ? ' (' . count($gone['still answering']) . ' entities dropped out but still answer)' : '');
         }
         $vocabularies = [
             ['rico', 'https://www.ica.org/standards/RiC/ontology#', $this->ricoTerms(), 'RiC-O 1.1'],
