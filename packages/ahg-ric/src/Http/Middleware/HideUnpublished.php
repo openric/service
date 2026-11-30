@@ -62,9 +62,8 @@ class HideUnpublished
 
         // A withdrawn entity that was once published answers 410 with a stub, not 404 (Support\Tombstones).
         if ($response->getStatusCode() === 404 && in_array($request->getMethod(), ['GET', 'HEAD'], true)
-            && preg_match('#^api/ric/v1/(' . implode('|', Tombstones::TYPES) . ')/([A-Za-z0-9_-]+)$#', $request->path(), $m)
-            && ($date = Tombstones::withdrawnAt($m[1], $m[2]))) {
-            return Tombstones::gone($m[1], $m[2], $date);
+            && ($gone = self::gone($request))) {
+            return $gone;
         }
 
         if (!in_array($request->getMethod(), ['GET', 'HEAD'], true)
@@ -80,8 +79,15 @@ class HideUnpublished
         }
         $clean = Visibility::scrub($data);
         if ($clean === null) {
-            return ProblemDetails::notFound('Resource not found');
+            return self::gone($request) ?? ProblemDetails::notFound('Resource not found');
         }
         return $clean === $data ? $response : $response->setData($clean);
+    }
+
+    /** The 410 for a request naming one withdrawn entity, or null. */
+    private static function gone(Request $request): ?JsonResponse
+    {
+        return preg_match('#^api/ric/v1/(' . implode('|', Tombstones::TYPES) . ')/([A-Za-z0-9_-]+)$#', $request->path(), $m)
+            ? Tombstones::answer($m[1], $m[2]) : null;
     }
 }

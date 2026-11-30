@@ -219,8 +219,9 @@ class RebuildGraph extends Command
             return $this->failWith("the default graph does not hold what was loaded; backup at $backup");
         }
 
-        $this->writeLast(['checksum' => $checksum, 'triples' => $triples, 'digest' => $digest, 'built_at' => date('c')] + $build);
+        // The register first: between the two writes an entity is in one of them, so it never answers 404.
         Tombstones::record($this->dataset, $gone['withdrawn'], $ids);
+        $this->writeLast(['checksum' => $checksum, 'triples' => $triples, 'digest' => $digest, 'built_at' => date('c')] + $build);
         $this->logOutcome('replaced' . ($altered ? ', the live graph had been altered' : '')
             . ($gone['withdrawn'] ? ', ' . count($gone['withdrawn']) . ' withdrawn or deleted' : ''), $triples, $checksum, $started, $backup);
         return self::SUCCESS;
@@ -272,9 +273,9 @@ class RebuildGraph extends Command
                 $last['ids'][$type] = array_values(array_filter($keys, fn ($k) => !in_array("$type/$k", $gone, true)));
             }
             // No checksum: the next run builds again. No digest when altered: that graph was never vouched for.
+            Tombstones::record($this->dataset, $gone, $ids);
             $this->writeLast(['checksum' => '', 'triples' => count(GraphDigest::triples($after)), 'digest' => $altered ? '' : GraphDigest::of($after),
                 'iris' => array_diff_key($last['iris'], $iris)] + $last);
-            Tombstones::record($this->dataset, $gone, $ids);
             $why .= '; ' . count($iris) . ' withdrawn entities were taken out of the live graph';
         }
         $left = count($withdrawn) - count($iris);
@@ -326,8 +327,8 @@ class RebuildGraph extends Command
             return $this->failWith('clearing the graph failed: HTTP ' . $clear->status() . "; backup at $backup");
         }
         $checksum = hash('sha256', '');
-        $this->writeLast(['checksum' => $checksum, 'triples' => 0, 'digest' => GraphDigest::of(''), 'built_at' => date('c')] + $build);
         Tombstones::record($this->dataset, $withdrawn, $build['ids']);
+        $this->writeLast(['checksum' => $checksum, 'triples' => 0, 'digest' => GraphDigest::of(''), 'built_at' => date('c')] + $build);
         $this->logOutcome('cleared, ' . count($withdrawn) . ' withdrawn or deleted', 0, $checksum, $started, $backup);
         return self::SUCCESS;
     }

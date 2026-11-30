@@ -176,8 +176,8 @@ Route::get('/id/{kind}/{id}', function (string $kind, string $id) use ($openricB
     // has been withdrawn answers 410 with a stub (Support\Tombstones).
     // A deleted entity is not hidden: it is sent on to the API, which answers 410 for it there.
     if (\AhgRic\Support\Visibility::isHiddenKey($id)) {
-        if ($date = \AhgRic\Support\Tombstones::withdrawnAt($apiType, $id)) {
-            return \AhgRic\Support\Tombstones::gone($apiType, $id, $date);
+        if ($gone = \AhgRic\Support\Tombstones::answer($apiType, $id)) {
+            return $gone;
         }
         abort(404);
     }
@@ -255,8 +255,8 @@ Route::get('/{instance}/{type}/{key}', function (string $instance, string $type,
 
     // A deleted entity is not hidden: it is sent on to the API, which answers 410 for it there.
     if (\AhgRic\Support\Visibility::isHiddenKey($key)) {
-        if ($date = \AhgRic\Support\Tombstones::withdrawnAt($apiType, $key)) {
-            return \AhgRic\Support\Tombstones::gone($apiType, $key, $date);
+        if ($gone = \AhgRic\Support\Tombstones::answer($apiType, $key)) {
+            return $gone;
         }
         abort(404);
     }

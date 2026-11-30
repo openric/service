@@ -370,6 +370,24 @@ class PublishedOnlyTest extends TestCase
             // Published again: the register drops it, and the record answers once more.
             \AhgRic\Support\Tombstones::record('test-tombstones', [], ['records' => ['published-file']]);
             $this->assertNull(\AhgRic\Support\Tombstones::withdrawnAt('records', 'published-file'));
+
+            // Withdrawn since the last build and not registered yet: the build's own list says it was published.
+            $this->getJson('/api/ric/v1/records/published-file')->assertNotFound();
+            file_put_contents($dir.'/last.json', json_encode(['ids' => ['records' => ['published-fonds', 'published-file']]]));
+            $gone = $this->getJson('/api/ric/v1/records/published-file')->assertStatus(410);
+            $this->assertSame('records/published-file', $gone->json('entity'));
+            $this->assertArrayNotHasKey('withdrawn', $gone->json(), 'no date is known yet');
+            $this->assertStringNotContainsString('Published file', $gone->getContent());
+            $this->get('/id/record/published-file', ['Accept' => 'application/ld+json'])->assertStatus(410);
+            $this->get("/{$host}/informationobject/published-file", ['Accept' => 'application/ld+json'])->assertStatus(410);
+            $this->getJson('/api/ric/v1/records/draft-file')->assertNotFound();
+            $this->getJson('/api/ric/v1/records/no-such-record')->assertNotFound();
+            $this->get('/id/record/published-fonds', ['Accept' => 'application/ld+json'])->assertStatus(303);
+
+            // Published again before a rebuild: it answers at once, whatever the files say.
+            DB::table('status')->where('object_id', self::PUBLISHED_CHILD)->update(['status_id' => 160]);
+            Visibility::forget(); // a new request in production
+            $this->get('/id/record/published-file', ['Accept' => 'application/ld+json'])->assertStatus(303);
         } finally {
             array_map('unlink', glob($dir.'/*') ?: []);
             @rmdir($dir);
