@@ -153,9 +153,9 @@ Located in `tools/`:
 | `ric_shacl_validator.py` | Validate RIC-O against SHACL shapes |
 | `ric_semantic_search.py` | Semantic search in triplestore |
 | `ric_authority_linker.py` | Link authority records |
-| `ric_provenance.py` | Provenance tracing |
-| `ric_editor.py` | RIC-O entity editor |
 | `ric_shacl_shapes.ttl` | SHACL validation shapes |
+
+The Flask editor and provenance tools (`ric_editor.py`, `ric_provenance.py`) were removed on 30 November 2026: nothing ran them, and tools that log in to the triplestore read the login from the environment (`FUSEKI_USER`, `FUSEKI_PASSWORD`), never from the code.
 
 ## Database Tables Used
 

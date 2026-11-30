@@ -51,7 +51,7 @@ Cited from actual files read 2026-04-24 — not abstract.
 | `/openric-model` | 16,500 | **Yes — 107 `rico:` classes, 243 `owl:Class` total** | type metadata for legends/colours |
 | `/ric` | 17,912,075 | n/a (instance data) | Heratio prod — not used by OpenRiC |
 
-- Container `fuseki` (stain/jena-fuseki, Jena 5.1.0) up 8 days on `localhost:3030`. Auth `admin / admin123`.
+- Container `fuseki` (stain/jena-fuseki, Jena 5.1.0) up 8 days on `localhost:3030`. Auth `admin / <the password in .env, FUSEKI_PASSWORD>`.
 - `/openric-model` having RiC-O loaded supersedes the 2026-04-20 plan note that said "neither dataset has RiC-O loaded as OWL". Do not act on that older note.
 
 ### Data shape in `/openric` (sized 2026-04-24)
@@ -151,7 +151,7 @@ A graph alone fails WCAG 2.2 AA. Every graph view (widget + explorer) must inclu
 
 1. Run the explorer end-to-end against `/openric` as currently configured. Document what breaks. Expected breakages: MySQL `setting` lookup, dataset-scoped URLs, theme bridge to `ahg-theme-b5`.
 2. Rewrite `RelationshipService::loadConfig()` env-first per decision §2.
-3. Split `.env` Fuseki config: add `FUSEKI_DATASET_DATA=openric`, `FUSEKI_DATASET_MODEL=openric-model`, `FUSEKI_USER=admin`, `FUSEKI_PASSWORD=admin123`. Update `config/ahg-ric.php` to compose `fuseki.url + '/' + fuseki.dataset_data`.
+3. Split `.env` Fuseki config: add `FUSEKI_DATASET_DATA=openric`, `FUSEKI_DATASET_MODEL=openric-model`, `FUSEKI_USER=admin`, `FUSEKI_PASSWORD=<the password in .env, FUSEKI_PASSWORD>`. Update `config/ahg-ric.php` to compose `fuseki.url + '/' + fuseki.dataset_data`.
 4. Smoke test: `curl /ric-api/graph-summary/{id}` returns valid `{success, graphData: {nodes, edges}}` against a real `/openric` Record URI.
 5. Acceptance: above curl returns >0 nodes for a known seed entity; logs show no MySQL query attempts.
 

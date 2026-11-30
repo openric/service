@@ -27,7 +27,7 @@ Configure `.env`:
 FUSEKI_URL=http://localhost:3030
 FUSEKI_DATASET_MODEL=openric-model
 FUSEKI_USER=admin
-FUSEKI_PASSWORD=admin123
+FUSEKI_PASSWORD=<the password in .env, FUSEKI_PASSWORD>
 ```
 
 Load the ontology (one-off, or after RiC-O updates):

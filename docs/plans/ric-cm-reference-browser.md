@@ -45,7 +45,7 @@ Not planning in the abstract. Cited from actual files read.
 ### Fuseki state (verified 2026-04-20, localhost)
 
 - Runs as Docker container `stain/jena-fuseki` (Jena 5.1.0) on port 3030.
-- Admin creds: `admin` / `admin123` (from `/var/lib/fuseki/shiro.ini`).
+- Admin creds: `admin` / `<the password in .env, FUSEKI_PASSWORD>` (from `/var/lib/fuseki/shiro.ini`).
 - **Two datasets exist**:
   - **`/ric`** — Heratio's production data, ~17.9M triples.
   - **`/openric`** — OpenRiC's user data, ~7,192 triples. Uses URIs like `https://ric.theahg.co.za/entity/record/553` with types `rico:Record`, props `rico:title`, `rico:identifier`, `rico:scopeAndContent`.
@@ -154,7 +154,7 @@ OpenRiC becomes self-contained: it owns copies of `ahg-core`, `ahg-api`, `ahg-ri
    FUSEKI_DATASET_DATA=openric
    FUSEKI_DATASET_MODEL=openric-model
    FUSEKI_USER=admin
-   FUSEKI_PASSWORD=admin123
+   FUSEKI_PASSWORD=<the password in .env, FUSEKI_PASSWORD>
    ```
 6. **Release flow scaffolding** — per the "Release flow" section above:
    - `version.json` at repo root, initial content: `{"version": "0.1.0", "codename": "genesis", "released": "2026-04-20"}`.
@@ -215,9 +215,9 @@ This means the hybrid data-source design (SPARQL for classes/relations/hierarchy
 **Deliverables**:
 
 *Data-load (0.5 d — the former "spike" task):*
-- **Create Fuseki dataset `/openric-model`** via Fuseki admin UI or `curl -u admin:admin123 -X POST http://localhost:3030/$/datasets --data 'dbName=openric-model&dbType=tdb2'`.
+- **Create Fuseki dataset `/openric-model`** via Fuseki admin UI or `curl -u admin:<the password in .env, FUSEKI_PASSWORD> -X POST http://localhost:3030/$/datasets --data 'dbName=openric-model&dbType=tdb2'`.
 - **Download RiC-O OWL**: fetch latest from `github.com/ICA-EGAD/RiC-O/releases/latest` (record git tag + SHA). Save to `packages/ahg-ric-model/resources/data/ric-o/{version}.ttl`.
-- **Load into Fuseki**: `curl -u admin:admin123 -X POST -H 'Content-Type: text/turtle' --data-binary @ric-o.ttl http://localhost:3030/openric-model/data`.
+- **Load into Fuseki**: `curl -u admin:<the password in .env, FUSEKI_PASSWORD> -X POST -H 'Content-Type: text/turtle' --data-binary @ric-o.ttl http://localhost:3030/openric-model/data`.
 - **Verify**: `SELECT (COUNT(DISTINCT ?c) AS ?n) WHERE { ?c a owl:Class }` returns ≥ 19 on `/openric-model`.
 - **Source the 42 RiC-CM attributes**: extract from ICA RiC-CM 1.0 PDF (or, if Damigos grants license, from NavTool's `store_data.json` with attribution). Produce `packages/ahg-ric-model/resources/data/ric-cm/1.0.yaml` — **complete file, all 42 entries, no TBD rows**.
 - **Provenance file**: `packages/ahg-ric-model/resources/data/ric-cm/loaded-versions.md` records RiC-O version/SHA and RiC-CM attribute source.
@@ -544,7 +544,7 @@ If Damigos adds a LICENSE to `DLIB-Ionian-University/ric-cm-nav`, the following 
 
 ## Resolved decisions (from 2026-04-20 conversation)
 
-1. **Fuseki dataset for the ontology** — create new `/openric-model` dataset (Phase 1). Existing `/openric` stays for user data. Admin creds `admin`/`admin123` are in `/var/lib/fuseki/shiro.ini`; must be moved to OpenRiC's `.env` as `FUSEKI_USER` / `FUSEKI_PASSWORD`. Public SPARQL reads are allowed anonymously per Fuseki's default dataset config.
+1. **Fuseki dataset for the ontology** — create new `/openric-model` dataset (Phase 1). Existing `/openric` stays for user data. Admin creds `admin`/`<the password in .env, FUSEKI_PASSWORD>` are in `/var/lib/fuseki/shiro.ini`; must be moved to OpenRiC's `.env` as `FUSEKI_USER` / `FUSEKI_PASSWORD`. Public SPARQL reads are allowed anonymously per Fuseki's default dataset config.
 2. **RiC-O version** — use the latest published release from `github.com/ICA-EGAD/RiC-O` at Phase 1 execution time. Download the OWL file fresh; record the git tag/SHA in `resources/data/ric-cm/loaded-versions.md` for provenance.
 3. **URL prefix** — `/reference/ric-cm/…` (with versioned sub-path for citation stability — see §3.3 above).
 4. **Authentication** — public. No auth middleware on browse routes. Admin-only `/admin/reference/ric-cm/status` behind auth for cache/version inspection.
