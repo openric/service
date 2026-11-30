@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.17 — 2026-11-30
+
+- Security fix: the graph rebuild compares the live graph with the last build on every run and puts it right with an alert, alerts when a published entity is missing, and never holds back a withdrawal; the Wikidata lookup sends a generic client name
 ## v0.18.16 — 2026-11-29
 
 - Alignment: each record names the record set it sits in (rico:isOrWasIncludedIn and rico:isDirectlyIncludedIn), so the public SPARQL graph holds the hierarchy; a record published and then withdrawn answers 410 with a stub naming no content, a never-published draft still 404
