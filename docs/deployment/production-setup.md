@@ -33,6 +33,7 @@ The site file is `/etc/nginx/sites-enabled/ric.theahg.co.za.conf`; the copy in `
 - TLS uses the Let's Encrypt certificate for theahg.co.za, renewed by Certbot.
 - nginx passes `HTTPS=on` to php-fpm through `fastcgi_params`, so Laravel sees requests as secure. No proxy sits in between, so `X-Forwarded-Proto` and trusted proxies are not needed.
 - nginx sets `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options`, `Referrer-Policy` and the Content Security Policy. The middleware sets only `Strict-Transport-Security` and `Permissions-Policy`. Setting a header in both places sends it twice; that happened once already.
+- The old `openric.org` site file on this host was switched off on 30 November 2026 and kept in `sites-available`. The public openric.org is on GitHub Pages. Do not enable that file again.
 
 ### Where identifiers resolve
 
