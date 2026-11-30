@@ -68,6 +68,9 @@ jobs:
         run: |
           vendor/bin/phpunit --group smoke --colors=never --log-junit junit-smoke.xml
 
+      - name: Test the graph comparison script
+        run: bin/compare-graph --self-test
+
       # The package's feature tests and the export tests, on the in-memory SQLite database of phpunit.xml.
       # rdflib compares the three export formats, as the conformance probe does (openric/service#19).
       - name: Install rdflib for the export comparison

@@ -29,11 +29,22 @@
  * queryable in SPARQL with no end. --force accepts any size, as an operator's
  * decision. Each entity found withdrawn goes into the tombstone register
  * (Support\Tombstones), so the API answers 410 for it instead of 404.
+ *
+ * What the store holds (30 Nov 2026): every run, also one that finds nothing
+ * changed in the API, reads the live graph and compares its content with the
+ * last build (Support\GraphDigest). If it differs, the graph found is kept as
+ * altered-*.nt, the graph is replaced and an alert is raised. An entity that is
+ * listed but fails, or is no longer listed but still answers, raises an alert
+ * the first time. A refused build never holds back a withdrawal: the entities
+ * that answer 404 are taken out of the graph that stays.
  */
 
 namespace AhgRic\Console\Commands;
 
 use AhgRic\Http\Controllers\LinkedDataApiController;
+use AhgRic\Support\GraphDigest;
+use AhgRic\Support\Tombstones;
+use AhgRic\Support\Visibility;
 use Illuminate\Console\Command;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -80,18 +91,65 @@ class RebuildGraph extends Command
         }
         $started = microtime(true);
 
-        [$context, $docs, $counts, $skipped, $ids] = $this->collect();
+        [$context, $docs, $counts, $skipped, $ids, $iris, $failed] = $this->collect();
         $this->line('Entities: ' . json_encode($counts) . ($skipped ? ", skipped (no 200): $skipped" : ''));
         $last = $this->lastBuild();
         $gone = $this->withdrawn($last, $ids);
-        if ($gone['still answering']) {
-            $this->warn(count($gone['still answering']) . ' entities of the last build are no longer listed but still answer, e.g. ' . implode(', ', array_slice($gone['still answering'], 0, 3)));
+        $missing = array_values(array_unique(array_merge($failed, $gone['still answering'])));
+        if ($missing) {
+            $this->warn(count($missing) . ' published entities are not in this build, e.g. ' . implode(', ', array_slice($missing, 0, 3)));
         }
-        if (!$docs) {
-            if ($last && $gone['withdrawn'] && !$gone['still answering'] && !$this->option('dry-run')) {
-                return $this->clearWithdrawn($gone['withdrawn'], $ids, $counts, $started);
+        // What the next run compares with. An entity that still answers is remembered, so that its withdrawal is
+        // noticed later; a build recorded here names the missing ones so that each is alerted once.
+        [$kept, $keptIris] = [$ids, $iris];
+        foreach ($gone['still answering'] as $entry) {
+            [$type, $key] = explode('/', $entry, 2);
+            $kept[$type][] = $key;
+            if (isset($last['iris'][$entry])) {
+                $keptIris[$entry] = $last['iris'][$entry];
             }
-            return $this->failWith('the API returned no entities');
+        }
+        $build = ['counts' => $counts, 'ids' => $kept, 'iris' => $keptIris, 'missing' => $missing];
+
+        $dry = (bool) $this->option('dry-run');
+        $live = $dry ? null : $this->dump('default');
+        if (!$dry) {
+            if (array_diff($missing, $last['missing'] ?? [])) {
+                $this->notify(count($missing) . ' published entities are not in the public graph: ' . implode(', ', array_slice($missing, 0, 10)), 'OpenRiC graph: published entities missing');
+                if ($last) {
+                    // Remember the alert also when this build is refused.
+                    $last['missing'] = $missing;
+                    $this->writeLast($last);
+                }
+            }
+            if ($live === null) {
+                return $this->failWith('reading the live graph failed');
+            }
+        }
+        // A last build recorded before 30 Nov 2026 has no digest: nothing to compare with, so it is replaced once.
+        $altered = !$dry && isset($last['digest']) && GraphDigest::of($live) !== $last['digest'];
+        if ($altered) {
+            $found = count(GraphDigest::triples($live));
+            file_put_contents($this->stateDir . '/altered-' . date('Ymd-His') . '.nt', $live);
+            $this->prune('altered', 30);
+            $why = "the live graph was not what the last build wrote ($found triples found, {$last['triples']} written); the graph found is kept as altered-*.nt";
+            Log::error("openric:rebuild-graph {$this->dataset}: $why");
+            $this->warn($why);
+            $this->notify($why, 'OpenRiC graph was altered');
+        }
+        $refuse = fn (string $why): int => $this->refuse($why, $last, $gone['withdrawn'], $ids, (string) $live, $altered);
+
+        if (!$docs) {
+            // Nothing is published and nothing was: the graph has to be empty.
+            $stillEmpty = $last && $last['triples'] === 0 && !$missing && !$gone['withdrawn'];
+            if ($last && !$missing && !$dry && ($gone['withdrawn'] || ($stillEmpty && $altered))) {
+                return $this->clearWithdrawn($gone['withdrawn'], $build, (string) $live, $started);
+            }
+            if ($stillEmpty && !$dry) {
+                $this->logOutcome('no change', 0, $last['checksum'], $started);
+                return self::SUCCESS;
+            }
+            return $dry ? $this->failWith('the API returned no entities') : $refuse('the API returned no entities');
         }
 
         usort($docs, fn ($a, $b) => strcmp((string) ($a['@id'] ?? ''), (string) ($b['@id'] ?? '')));
@@ -116,11 +174,11 @@ class RebuildGraph extends Command
             return $badIds ? self::FAILURE : self::SUCCESS;
         }
         if ($badIds) {
-            return $this->failWith('identifiers outside the API scheme');
+            return $refuse('identifiers outside the API scheme');
         }
-        if ($last && $last['checksum'] === $checksum && !$this->option('force')) {
-            if (!isset($last['ids'])) {
-                $this->writeLast($last + ['ids' => $ids]);
+        if ($last && $last['checksum'] === $checksum && isset($last['digest']) && !$altered && !$gone['withdrawn'] && !$this->option('force')) {
+            if (($last['missing'] ?? []) !== $missing) {
+                $this->writeLast(['missing' => $missing] + $last);
             }
             $this->logOutcome('no change', $last['triples'], $checksum, $started);
             return self::SUCCESS;
@@ -131,37 +189,96 @@ class RebuildGraph extends Command
             ->withBody($json, 'application/ld+json')
             ->put($this->fuseki . '/' . $this->dataset . '/data?graph=' . urlencode(self::STAGING));
         if (!$put->successful()) {
-            return $this->failWith('loading the staging graph failed: HTTP ' . $put->status() . ' ' . substr($put->body(), 0, 300));
+            return $refuse('loading the staging graph failed: HTTP ' . $put->status() . ' ' . substr($put->body(), 0, 300));
         }
         $triples = $this->count('GRAPH <' . self::STAGING . '> { ?s ?p ?o }');
         $problems = $this->check($triples, $last, $gone);
         if ($problems) {
-            return $this->failWith(implode('; ', $problems) . ' - the old graph is unchanged and the staging graph <' . self::STAGING . '> is kept for inspection');
+            return $refuse(implode('; ', $problems) . ' - the old graph is kept and the staging graph <' . self::STAGING . '> is kept for inspection');
         }
+
+        $wrote = $this->dump('graph=' . urlencode(self::STAGING));
+        if ($wrote === null) {
+            return $refuse('reading the staging graph failed');
+        }
+        $digest = GraphDigest::of($wrote);
 
         // Back up the current default graph, then swap.
-        $backup = $this->stateDir . '/backup-' . date('Ymd-His') . '.nt';
-        $dump = Http::withBasicAuth(...$this->auth)->timeout(300)->withHeaders(['Accept' => 'application/n-triples'])
-            ->get($this->fuseki . '/' . $this->dataset . '/data?default');
-        if (!$dump->successful()) {
-            return $this->failWith('backing up the default graph failed: HTTP ' . $dump->status());
-        }
-        file_put_contents($backup, $dump->body());
-        $this->pruneBackups(7);
-
+        $backup = $this->backup((string) $live);
         $swap = $this->update('MOVE <' . self::STAGING . '> TO DEFAULT');
         if (!$swap->successful()) {
-            return $this->failWith('the swap failed: HTTP ' . $swap->status() . ' ' . substr($swap->body(), 0, 300) . "; backup at $backup");
+            return $refuse('the swap failed: HTTP ' . $swap->status() . ' ' . substr($swap->body(), 0, 300) . "; backup at $backup");
         }
         $now = $this->count('?s ?p ?o');
         if ($now !== $triples) {
             return $this->failWith("the default graph holds $now triples after the swap, expected $triples; backup at $backup");
         }
 
-        $this->writeLast(['checksum' => $checksum, 'triples' => $triples, 'built_at' => date('c'), 'counts' => $counts, 'ids' => $ids]);
-        \AhgRic\Support\Tombstones::record($this->dataset, $gone['withdrawn'], $ids);
-        $this->logOutcome('replaced' . ($gone['withdrawn'] ? ', ' . count($gone['withdrawn']) . ' withdrawn or deleted' : ''), $triples, $checksum, $started, $backup);
+        $after = $this->dump('default');
+        if ($after === null || GraphDigest::of($after) !== $digest) {
+            return $this->failWith("the default graph does not hold what was loaded; backup at $backup");
+        }
+
+        $this->writeLast(['checksum' => $checksum, 'triples' => $triples, 'digest' => $digest, 'built_at' => date('c')] + $build);
+        Tombstones::record($this->dataset, $gone['withdrawn'], $ids);
+        $this->logOutcome('replaced' . ($altered ? ', the live graph had been altered' : '')
+            . ($gone['withdrawn'] ? ', ' . count($gone['withdrawn']) . ' withdrawn or deleted' : ''), $triples, $checksum, $started, $backup);
         return self::SUCCESS;
+    }
+
+    /** The N-Triples of one graph of the dataset, or null when it cannot be read. $which: "default" or "graph=...". */
+    private function dump(string $which): ?string
+    {
+        try {
+            $res = Http::withBasicAuth(...$this->auth)->timeout(300)->withHeaders(['Accept' => 'application/n-triples'])
+                ->get($this->fuseki . '/' . $this->dataset . '/data?' . $which);
+        } catch (\Throwable $e) {
+            return null;
+        }
+        return $res->successful() ? $res->body() : null;
+    }
+
+    private function backup(string $ntriples): string
+    {
+        $backup = $this->stateDir . '/backup-' . date('Ymd-His') . '.nt';
+        file_put_contents($backup, $ntriples);
+        $this->prune('backup', 7);
+        return $backup;
+    }
+
+    /**
+     * Keep the old graph, but not what is withdrawn: a build refused for any reason must not keep a withdrawn entity
+     * queryable. A last build recorded before 30 Nov 2026 holds no IRIs, so nothing can be taken out then.
+     */
+    private function refuse(string $why, ?array $last, array $withdrawn, array $ids, string $live, bool $altered): int
+    {
+        $iris = array_intersect_key($last['iris'] ?? [], array_flip($withdrawn));
+        if ($iris) {
+            $this->backup($live);
+            $put = null;
+            try {
+                $put = Http::withBasicAuth(...$this->auth)->timeout(300)
+                    ->withBody(GraphDigest::without($live, array_values($iris)), 'application/n-triples')
+                    ->put($this->fuseki . '/' . $this->dataset . '/data?default');
+            } catch (\Throwable $e) {
+                Log::error("openric:rebuild-graph {$this->dataset}: " . $e->getMessage());
+            }
+            $after = $put?->successful() ? $this->dump('default') : null;
+            if ($after === null) {
+                return $this->failWith($why . '; ' . count($iris) . ' withdrawn entities could NOT be taken out of the live graph');
+            }
+            $gone = array_keys($iris);
+            foreach ($last['ids'] as $type => $keys) {
+                $last['ids'][$type] = array_values(array_filter($keys, fn ($k) => !in_array("$type/$k", $gone, true)));
+            }
+            // No checksum: the next run builds again. No digest when altered: that graph was never vouched for.
+            $this->writeLast(['checksum' => '', 'triples' => count(GraphDigest::triples($after)), 'digest' => $altered ? '' : GraphDigest::of($after),
+                'iris' => array_diff_key($last['iris'], $iris)] + $last);
+            Tombstones::record($this->dataset, $gone, $ids);
+            $why .= '; ' . count($iris) . ' withdrawn entities were taken out of the live graph';
+        }
+        $left = count($withdrawn) - count($iris);
+        return $this->failWith($why . ($left ? "; $left withdrawn entities could NOT be taken out of the live graph" : ''));
     }
 
     private function writeLast(array $build): void
@@ -186,31 +303,31 @@ class RebuildGraph extends Command
             }
             [, $show, $key] = self::TYPES[$type];
             foreach (array_diff($keys, $ids[$type] ?? []) as $k) {
-                $status = $api->$show($key === 'id' ? (int) $k : (string) $k)->getStatusCode();
-                $out[$status === 404 ? 'withdrawn' : 'still answering'][] = "$type/$k";
+                try {
+                    $response = $api->$show($key === 'id' ? (int) $k : (string) $k);
+                    $status = $response->getStatusCode();
+                    // The API answers 404 for a hidden entity, whatever the serializer gives (HideUnpublished).
+                    $hidden = in_array($status, [404, 410], true) || ($status === 200 && Visibility::scrub($response->getData(true)) === null);
+                } catch (\Throwable $e) {
+                    $hidden = false;
+                }
+                $out[$hidden ? 'withdrawn' : 'still answering'][] = "$type/$k";
             }
         }
         return $out;
     }
 
     /** Every entity of the last build is withdrawn or deleted: back up the graph and clear it. */
-    private function clearWithdrawn(array $withdrawn, array $ids, array $counts, float $started): int
+    private function clearWithdrawn(array $withdrawn, array $build, string $live, float $started): int
     {
-        $backup = $this->stateDir . '/backup-' . date('Ymd-His') . '.nt';
-        $dump = Http::withBasicAuth(...$this->auth)->timeout(300)->withHeaders(['Accept' => 'application/n-triples'])
-            ->get($this->fuseki . '/' . $this->dataset . '/data?default');
-        if (!$dump->successful()) {
-            return $this->failWith('backing up the default graph failed: HTTP ' . $dump->status());
-        }
-        file_put_contents($backup, $dump->body());
-        $this->pruneBackups(7);
+        $backup = $this->backup($live);
         $clear = $this->update('CLEAR DEFAULT');
         if (!$clear->successful()) {
             return $this->failWith('clearing the graph failed: HTTP ' . $clear->status() . "; backup at $backup");
         }
         $checksum = hash('sha256', '');
-        $this->writeLast(['checksum' => $checksum, 'triples' => 0, 'built_at' => date('c'), 'counts' => $counts, 'ids' => $ids]);
-        \AhgRic\Support\Tombstones::record($this->dataset, $withdrawn, $ids);
+        $this->writeLast(['checksum' => $checksum, 'triples' => 0, 'digest' => GraphDigest::of(''), 'built_at' => date('c')] + $build);
+        Tombstones::record($this->dataset, $withdrawn, $build['ids']);
         $this->logOutcome('cleared, ' . count($withdrawn) . ' withdrawn or deleted', 0, $checksum, $started, $backup);
         return self::SUCCESS;
     }
@@ -224,28 +341,44 @@ class RebuildGraph extends Command
         $counts = [];
         $skipped = 0;
         $ids = [];
+        $iris = [];
+        $failed = [];
         foreach (self::TYPES as $type => [$list, $show, $key]) {
             $counts[$type] = 0;
             $ids[$type] = [];
             for ($page = 1; ; $page++) {
                 $request = Request::create('/api/ric/v1/' . $type, 'GET', ['page' => $page, 'limit' => 200]);
                 app()->instance('request', $request);
-                $body = $api->$list($request)->getData(true);
-                $items = $body['openric:items'] ?? [];
+                try {
+                    $items = $api->$list($request)->getData(true)['openric:items'] ?? [];
+                } catch (\Throwable $e) {
+                    Log::error("openric:rebuild-graph {$this->dataset}: listing $type failed: " . $e->getMessage());
+                    $failed[] = "$type (the list failed)";
+                    break;
+                }
                 foreach ($items as $item) {
                     $segment = basename(parse_url((string) ($item['@id'] ?? ''), PHP_URL_PATH) ?: '');
                     if ($segment === '') {
                         $skipped++;
                         continue;
                     }
-                    $response = $api->$show($key === 'id' ? (int) $segment : $segment);
-                    if ($response->getStatusCode() !== 200) {
+                    try {
+                        $response = $api->$show($key === 'id' ? (int) $segment : $segment);
+                        $status = $response->getStatusCode();
+                    } catch (\Throwable $e) {
+                        Log::error("openric:rebuild-graph {$this->dataset}: $type/$segment failed: " . $e->getMessage());
+                        $status = 500;
+                    }
+                    if ($status !== 200) {
+                        if (!in_array($status, [404, 410], true)) {
+                            $failed[] = "$type/$segment";
+                        }
                         $skipped++;
                         continue;
                     }
                     // The list already leaves hidden entities out; this drops
                     // nested references to them, as HideUnpublished does for the API.
-                    $doc = \AhgRic\Support\Visibility::scrub($response->getData(true));
+                    $doc = Visibility::scrub($response->getData(true));
                     if ($doc === null) {
                         $skipped++;
                         continue;
@@ -255,13 +388,14 @@ class RebuildGraph extends Command
                     $docs[] = $doc;
                     $counts[$type]++;
                     $ids[$type][] = $segment;
+                    $iris["$type/$segment"] = (string) ($doc['@id'] ?? '');
                 }
                 if (count($items) < 200) {
                     break;
                 }
             }
         }
-        return [$context, $docs, $counts, $skipped, $ids];
+        return [$context, $docs, $counts, $skipped, $ids, $iris, $failed];
     }
 
     /** Every IRI-valued @id must use the API's scheme, not the old /entity/ or /default/ ones. */
@@ -363,9 +497,9 @@ class RebuildGraph extends Command
         return is_readable($file) ? json_decode((string) file_get_contents($file), true) : null;
     }
 
-    private function pruneBackups(int $keep): void
+    private function prune(string $kind, int $keep): void
     {
-        $files = glob($this->stateDir . '/backup-*.nt') ?: [];
+        $files = glob($this->stateDir . "/$kind-*.nt") ?: [];
         rsort($files);
         foreach (array_slice($files, $keep) as $old) {
             @unlink($old);
@@ -412,12 +546,12 @@ class RebuildGraph extends Command
     }
 
     /** Best effort: a bell notification in the Workbench, when its inbox is writable. */
-    private function notify(string $why): void
+    private function notify(string $why, string $title = 'OpenRiC graph rebuild failed'): void
     {
         $inbox = getenv('WORKBENCH_NOTIFICATIONS_INBOX') ?: '/var/spool/workbench/notifications';
         if (is_dir($inbox) && is_writable($inbox)) {
-            @file_put_contents($inbox . '/openric-rebuild-graph-' . date('Ymd-His') . '.json', json_encode([
-                'username' => 'johan', 'title' => 'OpenRiC graph rebuild failed',
+            @file_put_contents($inbox . '/openric-rebuild-graph-' . date('Ymd-His') . '-' . substr(md5($title), 0, 6) . '.json', json_encode([
+                'username' => 'johan', 'title' => $title,
                 'message' => "Dataset {$this->dataset}: $why", 'eventType' => 'alert',
             ]));
         }

@@ -73,7 +73,7 @@ Stale means no success for 30 hours. When the check fails, read `storage/logs/sc
 
 | Command | When (SAST) | What it does |
 |---|---|---|
-| `openric:rebuild-graph` | 03:00 daily | Rebuilds the public SPARQL graph from the API serializer. It refuses the build if a `rico:` term is not in RiC-O 1.1, an `openricx:` term is not in the published extension ontology, or the size moves outside half to double the last build. A shrink below half is accepted when every entity that dropped out of the build answers 404 (withdrawn or deleted), from v0.18.15; if any still answers, the API's lists broke and the old graph is kept. When every entity is withdrawn, the graph is cleared. `--force` accepts any size. |
+| `openric:rebuild-graph` | 03:00 daily | Rebuilds the public SPARQL graph from the API serializer. It refuses the build if a `rico:` term is not in RiC-O 1.1, an `openricx:` term is not in the published extension ontology, or the size moves outside half to double the last build. A shrink below half is accepted when every entity that dropped out of the build answers 404 (withdrawn or deleted), from v0.18.15; if any still answers, the API's lists broke and the old graph is kept. Every run, also one that finds nothing changed, compares the live graph's content with the last build, from v0.18.17 (see "What the rebuild checks"). When every entity is withdrawn, the graph is cleared. `--force` accepts any size. |
 | `openric:daily-digest` | 06:30 daily | Sends the daily digest |
 
 : Scheduled commands
@@ -83,6 +83,18 @@ Stale means no success for 30 hours. When the check fails, read `storage/logs/sc
 Fuseki runs in the Docker container `fuseki` and listens on `127.0.0.1:3030` and on `192.168.122.1:3030`, the libvirt bridge, so the virtual machines on this host (heratio-dev among them) can reach the shared store. No web proxy reaches it. Queries need no login. Every write needs basic authentication (OpenRiC's comes from `.env`): SPARQL Update only at `/<dataset>/update` and Graph Store writes only at `/<dataset>/data`. From 29 November 2026 a dataset's own address answers reads only; until then it took updates and writes without a login. Each dataset's configuration is in `/var/lib/fuseki/configuration/`, with the copy from before that change kept as `*.ttl.pre-root-writes-20261129`. Datasets: `openric` (live, rebuilt from the API), `openric_staging` (disposable, for tests), `openric-model` (the RiC-O 1.1 ontology, and Heratio data alongside it), `ric` (Heratio and PSIS) and `openric-workspace-live` (OpenRiC Workspace, which rewrites every graph each night). The rebuild keeps up to seven N-Triples backups of the live graph in `storage/app/openric-graph/openric/`; it backs up no other dataset.
 
 Fuseki's log is the container's own (`docker logs fuseki`). It names each request, its address and its result, but not the caller, and recreating the container starts it again. It does not show a request refused at the login (checked on 30 November 2026), so a writer with a wrong password has to be looked for in that writer's own log. The container rewrites `shiro.ini` at each start, so a new date on that file after a restart is normal; check that its `[urls]` rules still require the login for `/update` and `/data`. An unsigned read of `/<dataset>/data` must answer 401.
+
+### What the rebuild checks
+
+From v0.18.17 every run of `openric:rebuild-graph` reads the whole live graph and compares what it says with what the last build wrote, including the runs that find nothing changed in the API. Order and blank node names do not count; a changed, added or lost value does, even when the number of triples is the same. If the graph differs, the rebuild writes the right graph, keeps the one it found as `storage/app/openric-graph/<dataset>/altered-*.nt` (the last 30), and raises a Workbench alert "OpenRiC graph was altered". Treat that alert as a security question: compare the kept file with the newest backup and find out who wrote to the store. A Fuseki upgrade that spells literals differently would raise it once.
+
+An entity that is listed but whose page fails, or that the last build held and is no longer listed but still answers, raises "OpenRiC graph: published entities missing" the first time. It is listed under `missing` in `last.json` until it is back.
+
+A refused build keeps the old graph but takes out the entities that answer 404, so it never holds back a withdrawal. If that removal fails, the alert says so. The first run after the upgrade to v0.18.17 has no earlier digest to compare with and replaces the graph once; until it succeeds, a refused build cannot take anything out.
+
+To compare the graph's values with the API's, run `bin/compare-graph`. It reads the public API and SPARQL endpoint only, changes nothing, and shares no code with the rebuild. For a sample of every entity kind (`--sample`, five by default; `--offset` moves it) it compares titles, names, dates, relations, access conditions and extents in both directions. Exit 0 means they agree, 1 that they differ, 2 that it could not compare.
+
+Not checked: entities outside the sample in `bin/compare-graph`; whether the API itself is right; changes made and undone between two runs of the rebuild; and the other datasets in the store.
 
 ### When a record is withdrawn
 

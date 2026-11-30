@@ -81,11 +81,11 @@ class GraphRebuildWithdrawalTest extends TestCase
             if (str_contains($url, 'openric.org/ns/ext')) {
                 return Http::response('', 404);
             }
+            if ($request->method() === 'GET' && str_contains($url, '/data?')) {
+                return Http::response("<urn:s> <urn:p> <urn:o> .\n", 200);
+            }
             if (str_contains($url, '/data?graph=')) {
                 return Http::response('', 201);
-            }
-            if (str_contains($url, '/data?default')) {
-                return Http::response("<urn:s> <urn:p> <urn:o> .\n", 200);
             }
             if (str_contains($url, '/update')) {
                 $this->updates[] = $request['update'];
@@ -114,7 +114,7 @@ class GraphRebuildWithdrawalTest extends TestCase
     {
         $this->assertSame(1, $this->rebuild(['a'], 200, 300));
         $this->assertSame([], $this->updates);
-        $this->assertCount(1, glob($this->inbox.'/openric-rebuild-graph-*.json'), 'the refusal raises one alert, in the test inbox');
+        $this->assertCount(2, glob($this->inbox.'/openric-rebuild-graph-*.json'), 'one alert for the refusal and one for the records that still answer, in the test inbox');
     }
 
     public function test_withdrawing_everything_clears_the_graph(): void

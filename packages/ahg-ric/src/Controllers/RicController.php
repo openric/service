@@ -2811,7 +2811,7 @@ SPARQL;
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT        => 10,
             CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_USERAGENT      => 'Heratio/1.0 (https://archives.theahg.co.za; mailto:johan@theahg.co.za)',
+            CURLOPT_USERAGENT      => 'OpenRiC-Service/1.0',
         ]);
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);

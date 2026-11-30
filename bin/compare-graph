@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Copyright (C) 2026 Johan Pieterse / Plain Sailing Information Systems
+Email: johan@plainsailingisystems.co.za
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+Does the public SPARQL graph say what the API says? Reads both over HTTP, changes nothing, and shares no code with the
+rebuild. For a sample of every entity kind, every value in the entity's API document (titles, names, dates, relations,
+access conditions, extents) must be in the graph, and the graph must give the entity no other value for a title, name,
+identifier, date or access condition, nor a relation to another entity that the API document does not state. The sample
+is spread evenly over the list, the same each time; --offset moves it.
+
+Usage: bin/compare-graph [--base URL] [--sample N] [--offset N] [--pause SECONDS] | --self-test
+Exit 0 when they agree, 1 when they differ, 2 when the comparison could not be made.
+"""
+import argparse
+import json
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+KINDS = ["records", "agents", "repositories", "functions", "places", "rules", "activities", "instantiations"]
+XSD = "http://www.w3.org/2001/XMLSchema#"
+TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+RICO = "https://www.ica.org/standards/RiC/ontology#"
+# Single-valued statements another entity's document has no business making.
+EXACT = {RICO + n for n in ("title", "identifier", "date", "conditionsOfAccess", "conditionsOfUse", "isAssociatedWithDate", "beginningDate", "endDate", "scopeAndContent", "history")}
+DEPTH = 3
+
+
+def literal(v):
+    """One spelling per value: 30.0 and 3.0E1 are the same number."""
+    if isinstance(v, bool):
+        return str(v).lower()
+    try:
+        return repr(float(v))
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def api_values(doc, context):
+    """{(path of property IRIs, ("iri"|"lit", value))} below the document's own @id."""
+    out = set()
+
+    def expand(term):
+        prefix, colon, local = term.partition(":")
+        return context[prefix] + local if colon and isinstance(context.get(prefix), str) and not local.startswith("//") else term
+
+    def walk(node, path):
+        for key, value in node.items():
+            if key.startswith("@") and key != "@type":
+                continue
+            if key != "@type" and ":" not in key:
+                continue  # a key the context does not define is not a statement
+            p = path + (TYPE if key == "@type" else expand(key),)
+            for v in value if isinstance(value, list) else [value]:
+                if v is None:
+                    continue
+                if key == "@type":
+                    out.add((p, ("iri", expand(v))))
+                elif isinstance(v, dict) and "@value" in v:
+                    out.add((p, ("lit", literal(v["@value"]))))
+                elif isinstance(v, dict) and "@id" in v:
+                    out.add((p, ("iri", expand(v["@id"]))))
+                elif isinstance(v, dict):
+                    walk(v, p)
+                elif not isinstance(v, list):
+                    out.add((p, ("lit", literal(v))))
+
+    walk(doc, ())
+    return out
+
+
+def graph_values(bindings):
+    out = set()
+    for row in bindings:
+        path = ()
+        for i in range(1, DEPTH + 1):
+            if "p%d" % i not in row:
+                break
+            path += (row["p%d" % i]["value"],)
+            o = row["o%d" % i]
+            if o["type"] != "bnode":
+                out.add((path, ("iri" if o["type"] == "uri" else "lit", literal(o["value"]) if o["type"] != "uri" else o["value"])))
+                break
+    return out
+
+
+def differences(api, graph):
+    said = {p for p, _ in api}
+    missing = sorted(api - graph)
+    extra = sorted(v for v in graph - api if v[0][-1] in EXACT or (len(v[0]) == 1 and v[1][0] == "iri" and v[0] in said and v[0][0] != TYPE))
+    return missing, extra
+
+
+def query(iri):
+    q = "?s ?p1 ?o1 ."
+    tail = ""
+    for i in range(2, DEPTH + 1):
+        q += " OPTIONAL { FILTER(isBlank(?o%d)) ?o%d ?p%d ?o%d ." % (i - 1, i - 1, i, i)
+        tail += " }"
+    names = " ".join("?p%d ?o%d" % (i, i) for i in range(1, DEPTH + 1))
+    return "SELECT %s WHERE { VALUES ?s { <%s> } %s%s }" % (names, iri, q, tail)
+
+
+def get(url, accept, pause):
+    for attempt in range(4):
+        time.sleep(pause)
+        try:
+            req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": "openric-compare-graph"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == 3:
+                raise
+            time.sleep(int(e.headers.get("Retry-After") or 30))
+
+
+def self_test():
+    ctx = {"rico": RICO, "xsd": XSD}
+    doc = {"@id": "urn:a", "@type": "rico:Record", "rico:title": "T", "rico:conditionsOfAccess": "Closed", "rico:isOrWasIncludedIn": {"@id": "urn:b", "rico:title": "B"},
+           "openricx:x": [], "rico:hasExtent": {"rico:quantity": 5, "rico:beginningDate": {"@value": "1983-01-01", "@type": "xsd:date"}}}
+    u, lit, b = (lambda v: {"type": "uri", "value": v}), (lambda v: {"type": "literal", "value": v}), {"type": "bnode", "value": "b0"}
+    rows = [{"p1": u(TYPE), "o1": u(RICO + "Record")}, {"p1": u(RICO + "title"), "o1": lit("T")}, {"p1": u(RICO + "conditionsOfAccess"), "o1": lit("Closed")},
+            {"p1": u(RICO + "isOrWasIncludedIn"), "o1": u("urn:b")}, {"p1": u(RICO + "hasExtent"), "o1": b, "p2": u(RICO + "quantity"), "o2": lit("5")},
+            {"p1": u(RICO + "hasExtent"), "o1": b, "p2": u(RICO + "beginningDate"), "o2": lit("1983-01-01")}]
+    api = api_values(doc, ctx)
+    assert differences(api, graph_values(rows)) == ([], []), differences(api, graph_values(rows))
+    for i, what in ((1, "title"), (2, "access condition"), (3, "relation"), (4, "extent"), (5, "date")):
+        m, _ = differences(api, graph_values(rows[:i] + rows[i + 1:]))
+        assert len(m) == 1, "missing %s not seen" % what
+    changed = [dict(r) for r in rows]
+    changed[1]["o1"] = lit("Forged")
+    m, x = differences(api, graph_values(changed))
+    assert len(m) == 1 and len(x) == 1, "changed title not seen"
+    m, x = differences(api, graph_values(rows + [{"p1": u(RICO + "isOrWasIncludedIn"), "o1": u("urn:c")}]))
+    assert not m and len(x) == 1, "added relation not seen"
+    m, _ = differences(api, graph_values([]))
+    assert len(m) == len(api) == 6, "emptied graph not seen"
+    print("self-test passed")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[1], formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--base", default="https://ric.theahg.co.za/api/ric/v1")
+    ap.add_argument("--sample", type=int, default=5)
+    ap.add_argument("--offset", type=int, default=0)
+    ap.add_argument("--pause", type=float, default=1.1, help="seconds before each request (the service allows 60 a minute)")
+    ap.add_argument("--self-test", action="store_true")
+    a = ap.parse_args()
+    if a.self_test:
+        return self_test()
+    different = 0
+    for kind in KINDS:
+        total = get("%s/%s?limit=1" % (a.base, kind), "application/json", a.pause)["openric:total"]
+        n = min(a.sample, total)
+        missing = extra = values = bad = 0
+        notes = []
+        for i in range(n):
+            page = (a.offset + i * total // n) % total + 1
+            items = get("%s/%s?limit=1&page=%d" % (a.base, kind, page), "application/json", a.pause)["openric:items"]
+            iri = items[0]["@id"]
+            key = iri.rstrip("/").rsplit("/", 1)[1]
+            doc = get("%s/%s/%s" % (a.base, kind, key), "application/ld+json", a.pause)
+            rows = get("%s/sparql?%s" % (a.base, urllib.parse.urlencode({"query": query(iri)})), "application/sparql-results+json", a.pause)["results"]["bindings"]
+            api = api_values(doc, doc.get("@context") or {})
+            values += len(api)
+            m, x = differences(api, graph_values(rows))
+            missing += len(m)
+            extra += len(x)
+            bad += bool(m or x)
+            for what, d in (("API only", m), ("graph only", x)):
+                notes += ["    %s %s: %s = %s" % (iri, what, " / ".join(q.rsplit("#", 1)[-1] for q in p), str(v[1])[:80]) for p, v in d[:3]]
+        different += bad
+        print("%-15s %d of %d compared, %d values, %d entities differ (%d values API only, %d graph only)" % (kind, n, total, values, bad, missing, extra))
+        print("\n".join(notes)) if notes else None
+    print("AGREE" if not different else "DIFFER: %d entities" % different)
+    return 1 if different else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (urllib.error.URLError, OSError, KeyError, ValueError, IndexError) as e:
+        print("could not compare: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+        sys.exit(2)
