@@ -9,7 +9,9 @@
  * graph under half the last one's size, and kept the old graph when the API listed nothing, so withdrawing most
  * records kept them queryable in SPARQL with no end. A shrink is now accepted when every entity that dropped out
  * answers 404 (withdrawn or deleted); if one still answers, the lists broke, and the old graph is kept as before.
- * Fuseki is faked: the test reads which SPARQL Update the command sends.
+ * Fuseki is faked: the test reads which SPARQL Update the command sends. The Workbench inbox is a temporary folder:
+ * the refused rebuilds raise an alert, and until 30 Nov 2026 those went to the real inbox and became CallHub calls
+ * (CH-001090, CH-001091).
  */
 
 namespace Tests\Feature;
@@ -27,6 +29,8 @@ class GraphRebuildWithdrawalTest extends TestCase
     /** SPARQL Updates the command sent to the faked Fuseki. */
     private array $updates = [];
 
+    private string $inbox;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -34,6 +38,9 @@ class GraphRebuildWithdrawalTest extends TestCase
         $this->dir = storage_path('app/openric-graph/'.self::DATASET);
         @mkdir($this->dir, 0775, true);
         array_map('unlink', glob($this->dir.'/*') ?: []);
+        $this->inbox = sys_get_temp_dir().'/openric-test-inbox-'.getmypid();
+        @mkdir($this->inbox, 0775, true);
+        putenv('WORKBENCH_NOTIFICATIONS_INBOX='.$this->inbox);
         // The last build: four records, 1000 triples.
         file_put_contents($this->dir.'/last.json', json_encode([
             'checksum' => 'old', 'triples' => 1000, 'built_at' => '2026-11-28T01:00:00+00:00',
@@ -45,6 +52,9 @@ class GraphRebuildWithdrawalTest extends TestCase
     {
         array_map('unlink', glob($this->dir.'/*') ?: []);
         @rmdir($this->dir);
+        array_map('unlink', glob($this->inbox.'/*') ?: []);
+        @rmdir($this->inbox);
+        putenv('WORKBENCH_NOTIFICATIONS_INBOX');
         parent::tearDown();
     }
 
@@ -104,6 +114,7 @@ class GraphRebuildWithdrawalTest extends TestCase
     {
         $this->assertSame(1, $this->rebuild(['a'], 200, 300));
         $this->assertSame([], $this->updates);
+        $this->assertCount(1, glob($this->inbox.'/openric-rebuild-graph-*.json'), 'the refusal raises one alert, in the test inbox');
     }
 
     public function test_withdrawing_everything_clears_the_graph(): void
