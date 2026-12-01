@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.18 — 2026-12-01
+
+- Conformance: verified against spec v0.61.11 (the read-only probe of 30 November passed every declared profile), so the service declares it; defect: a withdrawn record answers 410 from the moment it is withdrawn, not from the next rebuild
 ## v0.18.17 — 2026-11-30
 
 - Security fix: the graph rebuild compares the live graph with the last build on every run and puts it right with an alert, alerts when a published entity is missing, and never holds back a withdrawal; the Wikidata lookup sends a generic client name
