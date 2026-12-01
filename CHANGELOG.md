@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.19 — 2026-12-01
+
+- Conformance: verified against spec v0.61.12 (the read-only probe of 1 December passed every declared profile), so the service declares it
 ## v0.18.18 — 2026-12-01
 
 - Conformance: verified against spec v0.61.11 (the read-only probe of 30 November passed every declared profile), so the service declares it; defect: a withdrawn record answers 410 from the moment it is withdrawn, not from the next rebuild
