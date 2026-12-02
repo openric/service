@@ -10,15 +10,15 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     services:
+      # The image the Workspace's CI uses, pinned; FUSEKI_DATASET_1 creates the dataset the service queries. Before
+      # 2 Dec 2026 no dataset existed and the test passed without reaching Fuseki (the service ran a Python script).
       fuseki:
-        image: secoresearch/fuseki:4.9.0
+        image: stain/jena-fuseki@sha256:b1d0c96f19adddef417520184471ac816cf36c6e72936a88ea02b29f4305929a # 5.1.0
+        env:
+          ADMIN_PASSWORD: fuseki-ci
+          FUSEKI_DATASET_1: openric
         ports:
           - 3030:3030
-        options: >-
-          --health-cmd "wget -qO- http://localhost:3030/ || exit 1"
-          --health-interval 5s
-          --health-timeout 2s
-          --health-retries 12
 
     steps:
       - name: Checkout
@@ -47,12 +47,8 @@ jobs:
 
       - name: Wait for Fuseki
         run: |
-          for i in {1..30}; do
-            if curl -sSf http://localhost:3030/ >/dev/null; then
-              echo "Fuseki ready"; break
-            fi
-            echo "Waiting for Fuseki... ($i)"; sleep 1
-          done
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:3030/\$/ping && break; sleep 2; done
+          curl -fsS -o /dev/null http://localhost:3030/\$/ping
 
       - name: Install dependencies
         run: |
@@ -64,7 +60,8 @@ jobs:
 
       - name: Run PHPUnit smoke group
         env:
-          FUSEKI_URL: http://localhost:3030/openric
+          # The base URL: config/ahg-ric.php adds the dataset (FUSEKI_DATASET_DATA, default openric).
+          FUSEKI_URL: http://localhost:3030
         run: |
           vendor/bin/phpunit --group smoke --colors=never --log-junit junit-smoke.xml
 
