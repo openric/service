@@ -17,18 +17,17 @@ use Illuminate\Support\Facades\Log;
 /**
  * Service for building and executing SPARQL queries against Fuseki triplestore.
  * 
- * Wraps the Python ric_semantic_search.py tool and provides Laravel-native methods.
+ * Queries Fuseki over HTTP, with a timeout. It once ran tools/ric_semantic_search.py, which was a Flask server, not a
+ * query runner: the call never returned and left a server on 0.0.0.0:5001 with no sign-in (found 2 Dec 2026).
  */
 class SparqlQueryService
 {
     private string $fusekiEndpoint;
-    private string $pythonScript;
     private int $cacheMinutes = 15;
 
     public function __construct()
     {
         $this->fusekiEndpoint = config('ahg-ric.fuseki_endpoint', 'http://localhost:3030/openric');
-        $this->pythonScript = __DIR__ . '/../../tools/ric_semantic_search.py';
     }
 
     /**
@@ -52,6 +51,7 @@ class SparqlQueryService
      */
     private function buildSearchQuery(string $term, ?string $type, int $limit, int $offset): string
     {
+        $term = $this->literal($term);
         $typeFilter = '';
         if ($type) {
             $typeUri = $this->getTypeUri($type);
@@ -62,6 +62,7 @@ class SparqlQueryService
 PREFIX rico: <https://www.ica.org/standards/RiC/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX openricx: <https://openric.org/ns/ext/v1#>
 
 SELECT DISTINCT ?entity ?type ?label ?description
 WHERE {
@@ -89,6 +90,7 @@ SPARQL;
      */
     public function getEntity(string $uri): ?array
     {
+        $uri = $this->iri($uri);
         $sparql = <<<SPARQL
 PREFIX rico: <https://www.ica.org/standards/RiC/ontology#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
@@ -118,6 +120,7 @@ SPARQL;
      */
     public function getRelationships(string $uri, int $depth = 1): array
     {
+        $uri = $this->iri($uri);
         $queries = [];
 
         // Outgoing relationships
@@ -158,6 +161,7 @@ SPARQL;
      */
     public function findRelated(string $uri): array
     {
+        $uri = $this->iri($uri);
         $sparql = <<<SPARQL
 PREFIX rico: <https://www.ica.org/standards/RiC/ontology#>
 
@@ -211,6 +215,7 @@ SPARQL;
      */
     public function getTemporalData(string $uri): array
     {
+        $uri = $this->iri($uri);
         $sparql = <<<SPARQL
 PREFIX rico: <https://www.ica.org/standards/RiC/ontology#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -232,6 +237,7 @@ SPARQL;
      */
     public function getHierarchy(string $uri): array
     {
+        $uri = $this->iri($uri);
         $sparql = <<<SPARQL
 PREFIX rico: <https://www.ica.org/standards/RiC/ontology#>
 
@@ -265,12 +271,7 @@ SPARQL;
             return Cache::get($cacheKey);
         }
 
-        // Check if Python script exists
-        if (file_exists($this->pythonScript)) {
-            $result = $this->executeViaPython($sparql);
-        } else {
-            $result = $this->executeViaHttp($sparql);
-        }
+        $result = $this->executeViaHttp($sparql);
 
         // Cache result
         if ($useCache && !empty($result)) {
@@ -278,35 +279,6 @@ SPARQL;
         }
 
         return $result;
-    }
-
-    /**
-     * Execute query via Python script
-     */
-    private function executeViaPython(string $sparql): array
-    {
-        $tempFile = tempnam(sys_get_temp_dir(), 'sparql_');
-        file_put_contents($tempFile, $sparql);
-
-        $command = sprintf(
-            'python3 %s --query-file %s 2>&1',
-            escapeshellcmd($this->pythonScript),
-            escapeshellarg($tempFile)
-        );
-
-        $output = shell_exec($command);
-        unlink($tempFile);
-
-        if (!$output) {
-            return ['error' => 'Query execution failed'];
-        }
-
-        $data = json_decode($output, true);
-
-        return [
-            'bindings' => $data['results']['bindings'] ?? [],
-            'head' => $data['head']['vars'] ?? [],
-        ];
     }
 
     /**
@@ -344,6 +316,27 @@ SPARQL;
             'bindings' => $data['results']['bindings'] ?? [],
             'head' => $data['head']['vars'] ?? [],
         ];
+    }
+
+    /**
+     * The inside of a SPARQL string literal: backslash, quotes and line breaks escaped, so a search term cannot end the
+     * string and add to the query.
+     */
+    private function literal(string $value): string
+    {
+        return strtr($value, ['\\' => '\\\\', '"' => '\\"', "'" => "\\'", "\n" => '\\n', "\r" => '\\r', "\t" => '\\t']);
+    }
+
+    /**
+     * An IRI to write between < and >: only http(s), and none of the characters SPARQL forbids inside an IRI.
+     */
+    private function iri(string $value): string
+    {
+        if (!preg_match('#^https?://[^\s<>"{}|^`\\\\]+$#', $value)) {
+            throw new \InvalidArgumentException('Not an IRI this service will query');
+        }
+
+        return $value;
     }
 
     /**

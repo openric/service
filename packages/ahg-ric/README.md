@@ -151,7 +151,6 @@ Located in `tools/`:
 |------|---------|
 | `ric_extractor_v5.py` | Extract AtoM data to RIC-O JSON-LD |
 | `ric_shacl_validator.py` | Validate RIC-O against SHACL shapes |
-| `ric_semantic_search.py` | Semantic search in triplestore |
 | `ric_authority_linker.py` | Link authority records |
 | `ric_shacl_shapes.ttl` | SHACL validation shapes |
 
