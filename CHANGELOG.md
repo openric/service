@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.20 — 2026-12-02
+
+- Security: SparqlQueryService no longer starts an open search server on port 5001; it queries Fuseki over HTTP with a 30 second timeout, the Flask script is removed, search terms are escaped and entity IRIs checked before they go into a query
 ## v0.18.19 — 2026-12-01
 
 - Conformance: verified against spec v0.61.12 (the read-only probe of 1 December passed every declared profile), so the service declares it
