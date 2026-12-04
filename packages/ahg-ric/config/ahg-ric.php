@@ -231,6 +231,15 @@ return [
         'notify_user' => env('OPENRIC_NOTIFY_USER', 'johan'),
     ],
 
+    /*
+    | Page views counted by the /track beacon come from these sites only. A browser
+    | always sends Origin on the beacon's cross-site POST; a script that does not is
+    | not a reader of openric.org. Comma-separated full origins.
+    */
+    'track_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+        'OPENRIC_TRACK_ORIGINS', 'https://openric.org,https://www.openric.org'
+    ))))),
+
     'whatsapp' => [
         'enabled'  => env('OPENRIC_WHATSAPP', false),
         'to'       => env('OPENRIC_WHATSAPP_TO'),

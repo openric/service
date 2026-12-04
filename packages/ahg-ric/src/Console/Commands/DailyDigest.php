@@ -64,11 +64,21 @@ class DailyDigest extends Command
             ->orderByDesc('count')
             ->value('label');
 
-        $topPage = DB::table('openric_usage')
+        // The three most read pages; a tie is broken by the path so the report is stable.
+        $topPages = DB::table('openric_usage')
             ->where('day', $day)
             ->where('event_type', 'page_view')
             ->orderByDesc('count')
-            ->value('label');
+            ->orderBy('label')
+            ->limit(3)
+            ->get(['label', 'count']);
+
+        $views = (int) DB::table('openric_usage')->where('day', $day)->where('event_type', 'page_view')->sum('count');
+        // The 7 days before, a day with no row counting as none.
+        $from = Carbon::parse($day)->subDays(7)->toDateString();
+        $to = Carbon::parse($day)->subDay()->toDateString();
+        $weekAverage = (int) DB::table('openric_usage')->whereBetween('day', [$from, $to])
+            ->where('event_type', 'page_view')->sum('count') / 7;
 
         // A silent day is the normal case for a reference site. Notifying on it
         // daily trains the reader to ignore the bell, which costs more than the
@@ -87,8 +97,10 @@ class DailyDigest extends Command
         if (filled($topSearch)) {
             $lines[] = 'Most frequent search: ' . $topSearch;
         }
-        if (filled($topPage)) {
-            $lines[] = 'Most viewed page: ' . $topPage;
+        $lines[] = 'Page views: ' . $views . ', ' . $this->againstTheWeek($views, $weekAverage);
+        if ($topPages->isNotEmpty()) {
+            $lines[] = 'Most viewed pages: ' . $topPages
+                ->map(fn ($row) => $row->label . ' (' . (int) $row->count . ')')->implode(', ');
         }
 
         $message = implode("\n", $lines);
@@ -120,5 +132,21 @@ class DailyDigest extends Command
         $this->info('Digest raised in the Workbench bell.');
 
         return self::SUCCESS;
+    }
+
+    private function againstTheWeek(int $views, float $average): string
+    {
+        if ($average < 0.5) {
+            return 'with none in the 7 days before';
+        }
+        $rounded = (int) round($average);
+        $ratio = $views / $average;
+        $compared = match (true) {
+            $ratio >= 1.15 => sprintf('%.1f times', $ratio),
+            $ratio <= 0.85 => sprintf('%d%% of', (int) round($ratio * 100)),
+            default => 'about the same as',
+        };
+
+        return "{$compared} the average of {$rounded} a day over the 7 days before";
     }
 }

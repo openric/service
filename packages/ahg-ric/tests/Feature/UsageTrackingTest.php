@@ -21,18 +21,54 @@ class UsageTrackingTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** A reader on openric.org, as a browser sends it. */
+    private function beacon(array $body, string $agent = 'Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0', string $origin = 'https://openric.org')
+    {
+        return $this->withHeaders(['Origin' => $origin, 'User-Agent' => $agent])->postJson('/api/ric/v1/track', $body);
+    }
+
+    private function views(string $label): int
+    {
+        return (int) DB::table('openric_usage')->where('event_type', 'page_view')->where('label', $label)->value('count');
+    }
+
     public function test_track_increments_the_daily_rollup(): void
     {
-        $this->postJson('/api/ric/v1/track', ['event' => 'page_view', 'label' => '/help/sparql/'])
-            ->assertStatus(202)->assertJson(['ok' => true]);
-        $this->postJson('/api/ric/v1/track', ['event' => 'page_view', 'label' => '/help/sparql/'])
-            ->assertStatus(202);
+        $this->beacon(['event' => 'page_view', 'label' => '/help/sparql/'])->assertStatus(202)->assertJson(['ok' => true]);
+        $this->beacon(['event' => 'page_view', 'label' => '/help/sparql/'], 'Mozilla/5.0 (Macintosh) Safari/605.1.15')->assertStatus(202);
 
-        $row = DB::table('openric_usage')->where('event_type', 'page_view')->where('label', '/help/sparql/')->first();
-        $this->assertNotNull($row);
-        $this->assertSame(2, (int) $row->count);
-        // One rollup row only — no per-visitor rows.
+        $this->assertSame(2, $this->views('/help/sparql/'));
+        // One rollup row only - no per-visitor rows.
         $this->assertSame(1, DB::table('openric_usage')->count());
+    }
+
+    public function test_a_reload_within_half_an_hour_is_not_a_second_reader(): void
+    {
+        $this->beacon(['event' => 'page_view', 'label' => '/spec/'])->assertStatus(202);
+        $this->beacon(['event' => 'page_view', 'label' => '/spec/'])->assertStatus(202);
+        $this->assertSame(1, $this->views('/spec/'));
+
+        $this->travel(31)->minutes();
+        $this->beacon(['event' => 'page_view', 'label' => '/spec/'])->assertStatus(202);
+        $this->assertSame(2, $this->views('/spec/'));
+    }
+
+    public function test_bots_scripts_and_other_sites_are_answered_but_not_counted(): void
+    {
+        foreach ([
+            'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/150.0.0.0 Safari/537.36',
+            'python-requests/2.32.3',
+            'curl/8.5.0',
+        ] as $agent) {
+            $this->beacon(['event' => 'page_view', 'label' => '/'], $agent)->assertStatus(202);
+        }
+        $this->beacon(['event' => 'page_view', 'label' => '/'], '')->assertStatus(202);
+        $this->beacon(['event' => 'page_view', 'label' => '/'], origin: 'https://elsewhere.example')->assertStatus(202);
+        $this->withHeaders(['User-Agent' => 'Mozilla/5.0 Firefox/140.0'])
+            ->postJson('/api/ric/v1/track', ['event' => 'page_view', 'label' => '/'])->assertStatus(202);
+
+        $this->assertSame(0, DB::table('openric_usage')->count());
     }
 
     public function test_track_rejects_server_only_and_unknown_events(): void
@@ -46,7 +82,7 @@ class UsageTrackingTest extends TestCase
 
     public function test_search_queries_are_captured_as_labels(): void
     {
-        $this->postJson('/api/ric/v1/track', ['event' => 'search', 'label' => 'sparql endpoint'])->assertStatus(202);
+        $this->beacon(['event' => 'search', 'label' => 'sparql endpoint'])->assertStatus(202);
         $this->assertDatabaseHas('openric_usage', ['event_type' => 'search', 'label' => 'sparql endpoint', 'count' => 1]);
     }
 

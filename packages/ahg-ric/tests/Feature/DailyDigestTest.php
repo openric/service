@@ -105,7 +105,39 @@ class DailyDigestTest extends TestCase
         $this->assertStringContainsString('Questions received: 1', $payload['message']);
         // Top search is the highest count, not the first row inserted.
         $this->assertStringContainsString('Most frequent search: record set vs record', $payload['message']);
-        $this->assertStringContainsString('Most viewed page: /help/', $payload['message']);
+        $this->assertStringContainsString('Most viewed pages: /help/ (30)', $payload['message']);
+    }
+
+    public function test_it_lists_the_top_three_pages_and_compares_the_day_with_the_week_before(): void
+    {
+        $this->seedUsage('page_view', '/spec/', 4);
+        $this->seedUsage('page_view', '/', 9);
+        $this->seedUsage('page_view', '/learn.html', 4);
+        $this->seedUsage('page_view', '/about.html', 3);
+        // 70 views over the 7 days before: 10 a day. One day older than that does not count.
+        foreach ([1, 3, 7] as $back) {
+            DB::table('openric_usage')->insert([
+                'day' => now()->subDay()->subDays($back)->toDateString(), 'event_type' => 'page_view',
+                'label' => '/', 'count' => $back === 7 ? 30 : 20,
+            ]);
+        }
+        DB::table('openric_usage')->insert([
+            'day' => now()->subDays(9)->toDateString(), 'event_type' => 'page_view', 'label' => '/', 'count' => 500,
+        ]);
+
+        $this->artisan('openric:daily-digest')->assertSuccessful();
+
+        $message = $this->payload()['message'];
+        // A tie is broken by the path.
+        $this->assertStringContainsString('Most viewed pages: / (9), /learn.html (4), /spec/ (4)', $message);
+        $this->assertStringContainsString('Page views: 20, 2.0 times the average of 10 a day over the 7 days before', $message);
+    }
+
+    public function test_a_day_after_a_silent_week_says_so(): void
+    {
+        $this->seedUsage('page_view', '/', 5);
+        $this->artisan('openric:daily-digest')->assertSuccessful();
+        $this->assertStringContainsString('Page views: 5, with none in the 7 days before', $this->payload()['message']);
     }
 
     public function test_a_waiting_question_is_actionable_and_a_quiet_one_is_not(): void
