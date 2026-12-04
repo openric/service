@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.21 — 2026-12-04
+
+- Daily report: the three most viewed pages and the day against the 7 days before; page views count human visits only
 ## v0.18.20 — 2026-12-02
 
 - Security: SparqlQueryService no longer starts an open search server on port 5001; it queries Fuseki over HTTP with a 30 second timeout, the Flask script is removed, search terms are escaped and entity IRIs checked before they go into a query
