@@ -46,6 +46,8 @@ openric.org itself (GitHub Pages) holds no Heratio code or data. The ties are th
 
 ## Decisions for Dr Pieterse
 
+Answered 5 December 2026: 3, the address moves to openric.org (`ric.openric.org` proposed, ric.theahg.co.za redirecting); 4, a separate server. 1 and 2 are open.
+
 1. **Where the data comes from.** (A) One copy of the published subset from Heratio, cleaned, then never read again. Quickest, and the live examples keep working. (B) Build the sample from the spec's 39 fixtures plus curated demonstration data. Cleanest, but every example link on openric.org must be checked and many rewritten. Recommended: A.
 2. **May the sample be published in the repository (step 2)?** Some entities came from client and partner collections (the Egyptian Boat, for example). If any may not be republished, they are replaced by demonstration data before the seed is committed.
 3. **The address:** keep ric.theahg.co.za, or move to an openric.org address.
