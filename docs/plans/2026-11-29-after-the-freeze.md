@@ -43,5 +43,4 @@ From the daily plan (`~/.local/state/ahg-world-plan/openric/plan.md`), none appr
 - **Provenance & Event data:** 171 of 229 productions name no participant; filling them is data entry, Dr Pieterse's decision.
 - **Withdrawal reaching SPARQL sooner:** Heratio or PSIS would trigger a graph rebuild when a record's status changes; a handover to those projects.
 - **Workspace's pinned shapes** (`resources/shapes/openric-0.56.0`) take the v0.61.9 prefix fix and the v0.61.13 shape fixes (openric/spec#80) at their next update. The service's own `packages/ahg-ric/tools/ric_shacl_shapes.ttl` has the same RuleShape fault; a service defect release, Dr Pieterse to decide.
-- **ICA RiC-ResourceList:** EGAD to merge pull requests #72 and #73.
 - **Archivist questions in the probe**: done in spec v0.61.11 (29 Nov 2026), twelve advisory questions, all answered by the reference service.
