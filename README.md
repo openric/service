@@ -21,7 +21,7 @@ This is the reference implementation of the [OpenRiC specification](https://open
 │   ├── ahg-api/               Vendored from Heratio: REST and auth plumbing
 │   ├── ahg-ric/               Vendored from Heratio: RiC entity management
 │   └── ahg-ric-model/         The RiC-CM reference browser and ontology services
-│                              (mirrored into vendor/ahg/, which is what runs)
+│                              (linked into vendor/ahg/: an edit here is live at once)
 ├── public/
 ├── resources/                 Views, JS, CSS
 ├── routes/                    HTTP + console routes
@@ -33,7 +33,7 @@ This is the reference implementation of the [OpenRiC specification](https://open
 └── README.md
 ```
 
-The `packages/` dir holds our own copies of Heratio's shared packages. **Do not symlink them back to Heratio**: that re-couples the two trees. Drift is tracked per-bug-fix in `docs/drift-log.md`.
+The `packages/` dir holds our own copies of Heratio's shared packages. **Do not symlink them back to Heratio**: that re-couples the two trees. Composer links them into `vendor/ahg/` (a symlink inside this repository, from 5 December 2026), so there is one copy and an edit to `packages/` is live on the next request on this checkout, as an edit to `app/` is. Drift is tracked per-bug-fix in `docs/drift-log.md`.
 
 ## Release flow
 

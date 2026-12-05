@@ -94,7 +94,7 @@
             "type": "path",
             "url": "./packages/*",
             "options": {
-                "symlink": false
+                "symlink": true
             }
         }
     ]

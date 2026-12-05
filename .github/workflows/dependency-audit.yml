@@ -1,0 +1,33 @@
+name: Dependency audit
+
+# Copyright (C) 2026 Johan Pieterse / Plain Sailing iSystems. AGPL 3.0.
+#
+# Fails when a package in composer.lock has a published security advisory.
+# Added on 5 December 2026, after an audit found the lock seven months old
+# with 80 advisories in 12 packages. Runs on every change to the lock and
+# weekly, because advisories are published against packages that have not
+# changed. GitHub emails a failed scheduled run to the person who last changed
+# this file's schedule.
+
+on:
+  schedule:
+    - cron: '30 4 * * 1'  # Mondays 06:30 SAST
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths: [ 'composer.json', 'composer.lock', '.github/workflows/dependency-audit.yml' ]
+  pull_request:
+    paths: [ 'composer.json', 'composer.lock', '.github/workflows/dependency-audit.yml' ]
+
+jobs:
+  audit:
+    name: No package with a security advisory
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+      - run: composer audit --locked --abandoned=report
