@@ -1,3 +1,9 @@
+> **Superseded, 5 December 2026: do not post.** RiC-O 1.2 (ICA-EGAD/RiC-O#185, merged into next-version on 4 December
+> 2026) chose one role property for each kind of relation, `rico:creationWithRole` and `rico:performanceWithRole`, both
+> under the existing generic `rico:relationHasContext`, not the single generic role property argued for below. Our
+> input went in on issue #146 on 7 November 2026. What OpenRiC does about it is item "RiC-O 1.2 language terms" on
+> docs/plans/2026-11-29-after-the-freeze.md. Kept as a record of the July 2026 position.
+
 # Draft GitHub contribution — generic agent-role property (RiC-O 1.2)
 
 > Intended as a comment on EGAD's forthcoming 1.2 issue for the generic
