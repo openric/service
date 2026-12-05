@@ -53,6 +53,27 @@ Answered 5 December 2026: 1, A (copy once from Heratio); 3, the address moves to
 3. **The address:** keep ric.theahg.co.za, or move to an openric.org address.
 4. **The database server:** a separate database on the same MySQL server is enough for zero data dependency; a separate server is not needed unless you want the service to survive the host going down.
 
+## Progress
+
+**5 December 2026: the copy is built and tested.** `php artisan openric:split-export FILE` (app/Console/Commands/SplitExport.php) reads Heratio once and writes one SQL file: the schema of the 118 tables the service uses, then the rows it serves. Left behind: 521 objects a visitor cannot see today (unpublished descriptions and what hangs off them), and every row of the user, donor, rights-holder, access-control, log, key, settings, integrity and sync tables. The names the service already serves as agents come along, so what it serves does not change.
+
+Tested in a throwaway MySQL 8.0 container with the service pointed at it:
+- every list total equals live: 592 records, 521 agents, 247 activities, 195 places, 3 rules, 1,284 instantiations, 4 functions, 15 repositories;
+- 37 entities compared field by field: 32 identical; 5 differ only in sending no field where live sends an empty list (the hidden entries were not copied);
+- the probe: 76 pass, the same 3 failures as live (Heratio's undated activities, which become OpenRiC's to fix after the cut-over), and one more advisory skip because the test address is not in the live SPARQL store.
+
+Found on the way:
+- The copied data holds no ric.theahg.co.za address: every identifier comes from APP_URL, so the move to ric.openric.org is one setting plus a permanent redirect.
+- The SPARQL store is the service's own: `openric:rebuild-graph` fills the `openric` Fuseki dataset from its own data. The new server needs its own Fuseki; nothing comes from Heratio.
+- `static_page_i18n` carries Heratio's own pages (27 mentions of heratio.org); to be replaced or emptied after the cut-over. Three descriptions point at a Heratio vocabulary address for an ICIP restriction; left as data.
+
+Still to do, in order:
+1. Dr Pieterse: the separate server (address and access), DNS for ric.openric.org, and decision 2 (with or without client material).
+2. On the new server: the service, MySQL with its own database and user, Fuseki, TLS. Load a fresh export, run `openric:rebuild-graph`, run the probe and the comparison against it.
+3. Cut-over: a fresh export, load, switch DNS; ric.theahg.co.za answers with a permanent redirect to ric.openric.org; openric.org's 74 pages move to the new address in one commit.
+4. Handover to the Heratio session: its RiC identifiers and explorer link (step 3 above).
+5. After the cut-over: OpenRiC fixes its own undated activities so the probe passes all checks, and replaces Heratio's static pages.
+
 ## Size and order
 
 Steps 1 and 2 are one OpenRiC release, built and checked end to end before it goes live (about two to three days of work). Step 3 is the Heratio session's, after step 1. The freeze: this is architecture, so it runs only on your word, as the audit follow-up did.
