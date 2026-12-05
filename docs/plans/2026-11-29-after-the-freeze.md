@@ -23,6 +23,7 @@ Dr Johan Pieterse, 29 November 2026. The freeze on Heratio, PSIS and OpenRiC (23
 
 ## Released with the freeze waived
 
+- **Audit follow-up** (5 Dec 2026, freeze set aside by Dr Pieterse): the service's packages updated (80 advisories to none) with a weekly CI audit, its own shapes given the openric/spec#80 fixes and the missing openricx prefix; openric.org's outside scripts pinned with integrity hashes, a privacy page, dead links fixed; the Workspace's CSP, security.txt, SPARQL at the API address with its dataset description, spec 0.61.13 and its shapes (Workspace v0.0.180).
 - **Workspace theme switch** (4 Dec 2026). A Theme menu at the foot of every page: Automatic (as the device), Light, Dark, kept in the browser. Dr Pieterse waived the freeze for this one item on 4 Dec 2026; it goes out as the next Workspace patch with his approval of the release command.
 
 ## Feature ideas, not planned
@@ -42,5 +43,4 @@ From the daily plan (`~/.local/state/ahg-world-plan/openric/plan.md`), none appr
 - **RiC-O 1.2 language terms** (ICA-EGAD/RiC-O#185, from issue #146; merged into next-version on 4 Dec 2026, approved by Florence Clavaud with French and Spanish labels): 23 terms, among them `rico:hasOrHadMainLanguage` and its record-set forms, a `rico:AgentLanguageRelation` with a role, a `rico:LanguageUsageType` vocabulary, and a language or language usage as the context of a creation, performance or appellation relation. When ICA releases them: the spec's mapping and SHACL, the service, then the Workspace (a main language among a description's languages; a person's or body's languages with how they used them).
 - **Provenance & Event data:** 171 of 229 productions name no participant; filling them is data entry, Dr Pieterse's decision.
 - **Withdrawal reaching SPARQL sooner:** Heratio or PSIS would trigger a graph rebuild when a record's status changes; a handover to those projects.
-- **Workspace's pinned shapes** (`resources/shapes/openric-0.56.0`) take the v0.61.9 prefix fix and the v0.61.13 shape fixes (openric/spec#80) at their next update. The service's own `packages/ahg-ric/tools/ric_shacl_shapes.ttl` has the same RuleShape fault; a service defect release, Dr Pieterse to decide.
 - **Archivist questions in the probe**: done in spec v0.61.11 (29 Nov 2026), twelve advisory questions, all answered by the reference service.
