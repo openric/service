@@ -8,6 +8,7 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix rico: <https://www.ica.org/standards/RiC/ontology#> .
+@prefix openricx: <https://openric.org/ns/ext/v1#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -194,6 +195,7 @@
     # Should have date
     sh:property [
         sh:path rico:isAssociatedWithDate ;
+        sh:minCount 1 ;
         sh:severity sh:Warning ;
         sh:message "Production should have an associated date"
     ] .
@@ -338,14 +340,12 @@
     
     sh:property [
         sh:path rico:hasOrHadRuleType ;
+        sh:minCount 1 ;
         sh:severity sh:Warning ;
         sh:message "Rule should have a rule type"
-    ] ;
-    
-    sh:or (
-        [ sh:property [ sh:path openricx:descriptiveNote ; sh:minCount 1 ] ]
-        [ sh:property [ sh:path rico:hasOrHadRuleType ; sh:minCount 1 ] ]
-    ) .
+    ] .
+    # A rule with only a title is valid; a missing rule type is the Warning above, not a Violation (openric/spec#80,
+    # spec v0.61.13, after the sample data of Kuboyama's Records in Contexts: An Introduction).
 
 
 # ============================================================================
@@ -358,6 +358,7 @@
     
     sh:property [
         sh:path rico:hasOrHadName ;
+        sh:minCount 1 ;
         sh:severity sh:Warning ;
         sh:message "Function should have a name"
     ] .
@@ -510,6 +511,7 @@
     # Should have recognition status
     sh:property [
         sh:path grap:recognitionStatus ;
+        sh:minCount 1 ;
         sh:severity sh:Warning ;
         sh:message "GRAP asset should have recognition status"
     ] ;
