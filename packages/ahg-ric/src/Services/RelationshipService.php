@@ -50,7 +50,7 @@ class RelationshipService
         $envEndpoint = config('ahg-ric.fuseki_endpoint');
         $envUser     = config('ahg-ric.fuseki.user');
         $envPass     = config('ahg-ric.fuseki.pass');
-        $envBaseUri  = env('RIC_BASE_URI') ?: rtrim(config('app.url', ''), '/');
+        $envBaseUri  = \AhgRic\Support\Iri::base();
         $envInstance = env('RIC_INSTANCE_ID', 'openric');
 
         $setting = [];
@@ -67,7 +67,7 @@ class RelationshipService
         $this->fusekiEndpoint = rtrim($endpoint, '/') . '/query';
         $this->fusekiUsername = $envUser  ?: ($setting['fuseki_username'] ?? '');
         $this->fusekiPassword = $envPass  ?: ($setting['fuseki_password'] ?? '');
-        $this->baseUri        = $envBaseUri ?: ($setting['ric_base_uri'] ?? 'https://ric.theahg.co.za');
+        $this->baseUri        = $envBaseUri;
         $this->instanceId     = $envInstance ?: ($setting['ric_instance_id'] ?? 'openric');
     }
 

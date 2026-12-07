@@ -54,10 +54,12 @@ return [
     | Base URI
     |--------------------------------------------------------------------------
     |
-    | The base URI for generating entity URIs.
+    | The base of every entity IRI the service sends (Support\Iri). Unset, it is
+    | the service's address, APP_URL. Set it when identifiers are kept apart from
+    | the host, as with https://w3id.org/openric.
     |
     */
-    'base_uri' => env('APP_URL', 'http://localhost'),
+    'base_uri' => env('RIC_BASE_URI'),
 
     /*
     |--------------------------------------------------------------------------

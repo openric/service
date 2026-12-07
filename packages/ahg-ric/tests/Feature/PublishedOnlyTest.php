@@ -106,6 +106,22 @@ class PublishedOnlyTest extends TestCase
         Visibility::forget();
     }
 
+    public function test_identifiers_come_from_the_identifier_base_not_the_requested_host(): void
+    {
+        config(['app.url' => 'https://ric.openric.org', 'ahg-ric.base_uri' => 'https://w3id.org/openric']);
+        // Another name for the service, or a forged Host header, mints no identifiers of its own.
+        $items = $this->getJson('http://other-name.example/api/ric/v1/records')->assertOk()->json('openric:items');
+        $this->assertSame(['https://w3id.org/openric/informationobject/published-fonds', 'https://w3id.org/openric/informationobject/published-file'],
+            array_column($items, '@id'));
+        // A hidden record is recognised under the identifier base and under the service's address, and nowhere else.
+        $this->assertTrue(Visibility::isHiddenIri('https://w3id.org/openric/informationobject/draft-file'));
+        $this->assertTrue(Visibility::isHiddenIri('https://ric.openric.org/informationobject/draft-file'));
+        $this->assertFalse(Visibility::isHiddenIri('https://elsewhere.example/informationobject/draft-file'));
+
+        config(['ahg-ric.base_uri' => null]);
+        $this->assertSame('https://ric.openric.org/actor/x', \AhgRic\Support\Iri::for('/actor/x'), 'unset, the base is the service address');
+    }
+
     public function test_lists_hold_published_descriptions_only(): void
     {
         // The root is published in AtoM but is the tree's anchor, not a description.

@@ -11,7 +11,8 @@ How the reference service at ric.theahg.co.za is set up, and what to check after
 | `APP_ENV` | `production` | Turns on the HTTPS redirect in `SecurityHeadersMiddleware` |
 | `APP_DEBUG` | `false` | With `true`, a failing request shows a stack trace with file paths and configuration values |
 | `LOG_LEVEL` | `info` | `debug` fills `storage/logs` with query detail |
-| `APP_URL` | `https://ric.theahg.co.za` | Used to build absolute IRIs |
+| `APP_URL` | `https://ric.theahg.co.za` | The service's address: links, thumbnails, and the base of every IRI unless `RIC_BASE_URI` is set |
+| `RIC_BASE_URI` | unset; `https://w3id.org/openric` once identifiers move | The base of every IRI the service sends, kept apart from the address. Never taken from the host a request came in on. Run `php artisan openric:rebuild-graph` after changing it, so the SPARQL store holds the same IRIs |
 | `OPENRIC_OPEN_WRITE` | `false` | Anonymous writes stay off; the sandbox purge handles any that were made while it was on |
 | `OPENRIC_AI_DAILY_CAP` | `200` (the default when unset) | The most model calls the wizard's `/api/ric/v1/wizard/suggest` makes in a day for the whole server, on top of 10 a minute per caller; after that it answers 429. `0` stops it |
 

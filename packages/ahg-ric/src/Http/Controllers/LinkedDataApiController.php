@@ -12,6 +12,8 @@
 
 namespace AhgRic\Http\Controllers;
 
+use AhgRic\Support\Iri;
+
 use App\Http\Controllers\Controller;
 use AhgRic\Services\RicSerializationService;
 use AhgRic\Services\ShaclValidationService;
@@ -141,7 +143,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $items = array_map(fn($a) => [
-            '@id' => url('/actor/' . $a->slug),
+            '@id' => Iri::for('/actor/' . $a->slug),
             '@type' => 'rico:' . ($a->type ?? 'Agent'),
             'rico:name' => $a->name,
         ], $agents->toArray());
@@ -213,7 +215,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $items = array_map(fn($r) => [
-            '@id' => url('/informationobject/' . $r->slug),
+            '@id' => Iri::for('/informationobject/' . $r->slug),
             '@type' => 'rico:' . ($r->level === 'item' ? 'Record' : 'RecordSet'),
             'rico:identifier' => $r->identifier,
             'rico:title' => $r->title,
@@ -318,7 +320,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $items = array_map(fn($f) => [
-            '@id' => url('/function/' . $f->id),
+            '@id' => Iri::for('/function/' . $f->id),
             '@type' => 'openricx:Function',
             'rico:name' => $f->name,
         ], $functions->toArray());
@@ -366,7 +368,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $items = array_map(fn($r) => [
-            '@id' => url('/repository/' . $r->slug),
+            '@id' => Iri::for('/repository/' . $r->slug),
             '@type' => 'rico:CorporateBody',
             'rico:name' => $r->name,
         ], $repos->toArray());
@@ -422,7 +424,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $items = array_map(fn($p) => [
-            '@id' => url('/place/' . $p->id),
+            '@id' => Iri::for('/place/' . $p->id),
             '@type' => 'rico:Place',
             'rico:name' => $p->name,
             'openric:localType' => $p->type_id,
@@ -480,7 +482,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $rows = array_map(fn($r) => [
-            '@id' => url('/rule/' . $r->id),
+            '@id' => Iri::for('/rule/' . $r->id),
             '@type' => 'rico:Rule',
             'rico:title' => $r->title,
             'rico:hasOrHadRuleType' => $r->type_id,
@@ -539,7 +541,7 @@ class LinkedDataApiController extends Controller
         // RiC-O 1.1 has no Activity subclasses, so every stub is rico:Activity and
         // the kind goes in rico:hasActivityType, as on GET /activities/{id}.
         $rows = array_map(fn($a) => array_filter([
-            '@id' => url('/activity/' . $a->id),
+            '@id' => Iri::for('/activity/' . $a->id),
             '@type' => 'rico:Activity',
             'rico:hasActivityType' => ($iri = $this->serializer->activityTypeIri($a->type_id)) ? ['@id' => $iri] : null,
             'rico:name' => $a->name,
@@ -602,7 +604,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $rows = array_map(fn($i) => [
-            '@id' => url('/instantiation/' . $i->id),
+            '@id' => Iri::for('/instantiation/' . $i->id),
             '@type' => 'rico:Instantiation',
             'rico:identifier' => $i->title,
             'openricx:hasMimeType' => $i->mime_type,
@@ -722,7 +724,7 @@ class LinkedDataApiController extends Controller
 
         $ricController = new \AhgRic\Controllers\RicController();
         $instanceId = \AhgCore\Services\SettingHelper::get('ahg_ric_instance_id', 'heratio');
-        $baseUri = config('app.url', url('/'));
+        $baseUri = Iri::base();
 
         // Dispatch by entity type from the URI.
         $graph = null;
@@ -1621,7 +1623,7 @@ class LinkedDataApiController extends Controller
 
     private function recordNode(?object $row): ?array
     {
-        return $row ? ['@id' => url('/informationobject/' . $row->slug)] + (array) $row : null;
+        return $row ? ['@id' => Iri::for('/informationobject/' . $row->slug)] + (array) $row : null;
     }
 
     private function flatPlace(int $id): ?array

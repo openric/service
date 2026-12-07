@@ -169,8 +169,7 @@ final class Visibility
     {
         // Only this service's own IRIs and paths: an external link that happens
         // to end in a hidden slug is someone else's resource.
-        if (!str_starts_with($value, '/')
-            && parse_url($value, PHP_URL_HOST) !== parse_url((string) config('app.url'), PHP_URL_HOST)) {
+        if (!str_starts_with($value, '/') && !Iri::isOurs($value)) {
             return false;
         }
         $path = rtrim((string) parse_url($value, PHP_URL_PATH), '/');

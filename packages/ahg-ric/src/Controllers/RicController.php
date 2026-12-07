@@ -623,7 +623,7 @@ class RicController extends Controller
                 'source_db_user' => config('ahg-ric.source_db.user') ?: config('database.connections.mysql.username'),
                 'source_db_pass' => config('ahg-ric.source_db.password') ?: config('database.connections.mysql.password'),
                 'source_db_name' => config('ahg-ric.source_db.name') ?: config('database.connections.mysql.database'),
-                'base_uri'       => config('ahg-ric.base_uri') ?: config('app.url'),
+                'base_uri'       => \AhgRic\Support\Iri::base(),
                 'instance_id'    => config('ahg-ric.instance_id', 'heratio'),
             ],
         ];
@@ -985,7 +985,7 @@ class RicController extends Controller
             'fuseki_endpoint' => config('ahg-ric.fuseki_endpoint'),
             'fuseki_username' => config('ahg-ric.fuseki.user'),
             'fuseki_password' => config('ahg-ric.fuseki.pass'),
-            'ric_base_uri'    => rtrim(config('app.url', ''), '/') ?: null,
+            'ric_base_uri'    => \AhgRic\Support\Iri::base(),
             'ric_instance_id' => config('ahg-ric.instance_id'),
         ], fn ($v) => $v !== null && $v !== '');
 
@@ -1174,7 +1174,7 @@ class RicController extends Controller
         $fusekiEndpoint = ($config['fuseki_endpoint'] ?? config('ahg-ric.fuseki_endpoint', 'http://localhost:3030/openric')) . '/query';
         $fusekiUsername  = $config['fuseki_username'] ?? config('ahg-ric.fuseki.user', 'admin');
         $fusekiPassword  = $config['fuseki_password'] ?? config('ahg-ric.fuseki.pass', '');
-        $baseUri         = $config['ric_base_uri'] ?? rtrim(config('app.url', 'https://ric.theahg.co.za'), '/');
+        $baseUri         = \AhgRic\Support\Iri::base();
         $instanceId      = $config['ric_instance_id'] ?? config('ahg-ric.instance_id', 'openric');
 
         if ($recordId === 'overview') {
@@ -2642,7 +2642,7 @@ SPARQL;
         $fusekiEndpoint = ($config['fuseki_endpoint'] ?? config('ahg-ric.fuseki_endpoint', 'http://localhost:3030/openric')) . '/query';
         $fusekiUsername  = $config['fuseki_username'] ?? config('ahg-ric.fuseki.user', 'admin');
         $fusekiPassword  = $config['fuseki_password'] ?? config('ahg-ric.fuseki.pass', '');
-        $baseUri         = $config['ric_base_uri'] ?? rtrim(config('app.url', 'https://ric.theahg.co.za'), '/');
+        $baseUri         = \AhgRic\Support\Iri::base();
         $instanceId      = $config['ric_instance_id'] ?? config('ahg-ric.instance_id', 'openric');
 
         // Build graph data

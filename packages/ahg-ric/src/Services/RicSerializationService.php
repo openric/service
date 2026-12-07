@@ -139,7 +139,7 @@ class RicSerializationService
 
     public function __construct()
     {
-        $this->baseUri = config('app.url', 'http://localhost');
+        $this->baseUri = \AhgRic\Support\Iri::base();
         $this->instanceId = SettingHelper::get('ahg_ric_instance_id', 'default');
         $this->fusekiEndpoint = config('ahg-ric.fuseki_endpoint', 'http://localhost:3030/openric');
     }
