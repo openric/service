@@ -6,7 +6,8 @@
  * Copyright (C) 2026 Johan Pieterse
  * Plain Sailing Information Systems
  *
- * This file is part of Heratio.
+ * This file is kept in the OpenRiC reference service (github.com/openric/service).
+ * It came from Heratio, whose licence and notices it keeps.
  */
 
 namespace AhgRic\Services;

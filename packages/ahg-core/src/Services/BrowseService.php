@@ -7,7 +7,8 @@
  * Plain Sailing Information Systems
  * Email: johan@plainsailingisystems.co.za
  *
- * This file is part of Heratio.
+ * This file is kept in the OpenRiC reference service (github.com/openric/service).
+ * It came from Heratio, whose licence and notices it keeps.
  *
  * Heratio is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
