@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.22 — 2026-12-07
+
+- Security (audit 5 Dec): upload type allowlist, no internal error text to callers, open write fails closed; provenance headers
 ## v0.18.21 — 2026-12-04
 
 - Daily report: the three most viewed pages and the day against the 7 days before; page views count human visits only
