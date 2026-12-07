@@ -17,6 +17,7 @@
             <code>{{ $reason ?? 'Unknown error' }}</code>
         </div>
 
+        @if (config('app.debug'))
         <h2 class="h6 text-uppercase text-muted mt-4">Configuration</h2>
         <dl class="row small">
             <dt class="col-sm-3">Endpoint</dt>
@@ -36,6 +37,7 @@
             <li><code>FUSEKI_URL</code>, <code>FUSEKI_DATASET_MODEL</code>, <code>FUSEKI_USER</code>, <code>FUSEKI_PASSWORD</code> in <code>.env</code> match the running instance.</li>
             <li>Run <code>php artisan ric-model:rebuild-cache</code> after fixing, to clear any stale cached errors.</li>
         </ol>
+        @endif
     </div>
 </main>
 </body>

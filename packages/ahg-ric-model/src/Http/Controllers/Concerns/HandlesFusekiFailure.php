@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AhgRicModel\Http\Controllers\Concerns;
 
 use Closure;
-use Illuminate\Support\Facades\Log;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -34,11 +33,11 @@ trait HandlesFusekiFailure
         } catch (HttpException $e) {
             throw $e;
         } catch (RuntimeException $e) {
-            Log::warning('ahg-ric-model: Fuseki operation failed — rendering not-configured view.', [
-                'message' => $e->getMessage(),
-            ]);
+            // The upstream text names the internal Fuseki address and dataset, so a
+            // visitor sees only a reference; the detail is in the log (audit SVC-02).
             return response()->view('ahg-ric-model::not-configured', [
-                'reason'  => $e->getMessage(),
+                'reason'  => config('app.debug') ? $e->getMessage()
+                    : \AhgCore\Support\SafeError::GENERIC . ' Reference: ' . \AhgCore\Support\SafeError::reference($e, 'ahg-ric-model Fuseki') . '.',
                 'fuseki'  => config('ahg-ric-model.fuseki'),
             ], 503);
         }

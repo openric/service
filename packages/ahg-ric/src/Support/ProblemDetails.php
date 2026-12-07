@@ -80,6 +80,21 @@ final class ProblemDetails
         return self::build(self::INTERNAL_ERROR, 'Internal Server Error', 500, $detail, $extra);
     }
 
+    /**
+     * A caught exception as a problem response. A message our own code wrote
+     * for the caller keeps $status (422, or 409 for a conflict); anything else
+     * is a 500 with a logged reference and no internal text (audit SVC-02).
+     */
+    public static function fromException(\Throwable $e, string $context, int $status = 422): JsonResponse
+    {
+        if (\AhgCore\Support\SafeError::isSafe($e)) {
+            return $status === 409 ? self::conflict($e->getMessage()) : self::validationFailed($e->getMessage());
+        }
+        $ref = \AhgCore\Support\SafeError::reference($e, $context);
+
+        return self::internalError(\AhgCore\Support\SafeError::GENERIC, ['reference' => $ref]);
+    }
+
     public static function build(string $type, string $title, int $status, string $detail, array $extra = []): JsonResponse
     {
         $body = array_merge([

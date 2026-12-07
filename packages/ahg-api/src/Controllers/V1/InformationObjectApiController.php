@@ -635,7 +635,7 @@ class InformationObjectApiController extends Controller
                 ], 201);
             });
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Create failed: ' . $e->getMessage()], 500);
+            return response()->json(['error' => 'Create failed: ' . \AhgCore\Support\SafeError::message($e, 'API')], 500);
         }
     }
 
@@ -715,7 +715,7 @@ class InformationObjectApiController extends Controller
                 DB::table('object')->where('id', $id)->update(['updated_at' => now()]);
             });
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Update failed: ' . $e->getMessage()], 500);
+            return response()->json(['error' => 'Update failed: ' . \AhgCore\Support\SafeError::message($e, 'API')], 500);
         }
 
         return response()->json(['id' => $id, 'parent_id' => DB::table('information_object')->where('id', $id)->value('parent_id')]);
@@ -769,7 +769,7 @@ class InformationObjectApiController extends Controller
 
             return response()->json(null, 204);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Delete failed: ' . $e->getMessage()], 500);
+            return response()->json(['error' => 'Delete failed: ' . \AhgCore\Support\SafeError::message($e, 'API')], 500);
         }
     }
 

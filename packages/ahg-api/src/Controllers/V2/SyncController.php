@@ -152,7 +152,7 @@ class SyncController extends BaseApiController
                     'index' => $idx,
                     'success' => false,
                     'client_id' => $op['client_id'] ?? null,
-                    'error' => $e->getMessage(),
+                    'error' => \AhgCore\Support\SafeError::message($e, 'API'),
                 ];
             }
         }

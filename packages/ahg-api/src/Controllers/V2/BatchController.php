@@ -45,7 +45,7 @@ class BatchController extends BaseApiController
                     'success' => false,
                     'operation' => $op['operation'],
                     'entity' => $op['entity'],
-                    'error' => $e->getMessage(),
+                    'error' => \AhgCore\Support\SafeError::message($e, 'API'),
                 ];
             }
         }

@@ -52,7 +52,10 @@ class FusekiFailureTest extends TestCase
         $this->get($url)
             ->assertStatus(503)
             ->assertSee('RiC-CM reference is temporarily unavailable')
-            ->assertSee('simulated fuseki failure');
+            ->assertSee('Reference:')
+            // The upstream text and the Fuseki address stay in the log (audit SVC-02).
+            ->assertDontSee('simulated fuseki failure')
+            ->assertDontSee((string) config('ahg-ric-model.fuseki.url'));
     }
 
     /** @return array<string, array{string}> */

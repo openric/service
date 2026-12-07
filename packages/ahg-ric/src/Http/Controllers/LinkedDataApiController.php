@@ -1928,7 +1928,7 @@ class LinkedDataApiController extends Controller
             ], 201);
         } catch (\Throwable $e) {
             Log::error('[RiC API] createEntity failed', ['type' => $type, 'error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -1951,7 +1951,7 @@ class LinkedDataApiController extends Controller
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\Throwable $e) {
             Log::error('[RiC API] updateEntity failed', ['type' => $type, 'id' => $id, 'error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -1995,7 +1995,7 @@ class LinkedDataApiController extends Controller
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\Throwable $e) {
             Log::error('[RiC API] deleteEntity failed', ['type' => $type, 'id' => $id, 'error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2025,7 +2025,7 @@ class LinkedDataApiController extends Controller
             ], 201);
         } catch (\Throwable $e) {
             Log::error('[RiC API] createAgent failed', ['error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2044,7 +2044,7 @@ class LinkedDataApiController extends Controller
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\Throwable $e) {
             Log::error('[RiC API] updateAgent failed', ['id' => $id, 'error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2063,7 +2063,7 @@ class LinkedDataApiController extends Controller
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\Throwable $e) {
             Log::error('[RiC API] deleteAgent failed', ['id' => $id, 'error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2093,7 +2093,7 @@ class LinkedDataApiController extends Controller
             ], 201);
         } catch (\Throwable $e) {
             Log::error('[RiC API] createRecord failed', ['error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2112,7 +2112,7 @@ class LinkedDataApiController extends Controller
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\Throwable $e) {
             Log::error('[RiC API] updateRecord failed', ['id' => $id, 'error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2132,10 +2132,10 @@ class LinkedDataApiController extends Controller
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\RuntimeException $e) {
             // e.g. "has descendants"
-            return ProblemDetails::conflict($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API', 409);
         } catch (\Throwable $e) {
             Log::error('[RiC API] deleteRecord failed', ['id' => $id, 'error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2166,10 +2166,10 @@ class LinkedDataApiController extends Controller
                 'href' => "/api/ric/v1/records/" . ($slug ?: $id),
             ], 201);
         } catch (\InvalidArgumentException $e) {
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         } catch (\Throwable $e) {
             Log::error('[RiC API] createRecordPart failed', ['error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2201,7 +2201,7 @@ class LinkedDataApiController extends Controller
             ], 201);
         } catch (\Throwable $e) {
             Log::error('[RiC API] createRecordSet failed', ['error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2223,7 +2223,7 @@ class LinkedDataApiController extends Controller
             ], 201);
         } catch (\Throwable $e) {
             Log::error('[RiC API] createRepository failed', ['error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2237,7 +2237,7 @@ class LinkedDataApiController extends Controller
             \AhgRic\Support\AuditLog::record($request, 'update', 'repository', $id, $request->all());
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\Throwable $e) {
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2251,9 +2251,9 @@ class LinkedDataApiController extends Controller
             \AhgRic\Support\AuditLog::record(request(), 'delete', 'repository', $id);
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\RuntimeException $e) {
-            return ProblemDetails::conflict($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API', 409);
         } catch (\Throwable $e) {
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2275,7 +2275,7 @@ class LinkedDataApiController extends Controller
             ], 201);
         } catch (\Throwable $e) {
             Log::error('[RiC API] createFunction failed', ['error' => $e->getMessage()]);
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2289,7 +2289,7 @@ class LinkedDataApiController extends Controller
             \AhgRic\Support\AuditLog::record($request, 'update', 'function', $id, $request->all());
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\Throwable $e) {
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2303,7 +2303,7 @@ class LinkedDataApiController extends Controller
             \AhgRic\Support\AuditLog::record(request(), 'delete', 'function', $id);
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\Throwable $e) {
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2329,7 +2329,7 @@ class LinkedDataApiController extends Controller
                 'id' => $id, 'type' => 'relation', 'href' => "/api/ric/v1/relations/{$id}",
             ], 201);
         } catch (\Throwable $e) {
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2346,7 +2346,7 @@ class LinkedDataApiController extends Controller
             \AhgRic\Support\AuditLog::record($request, 'update', 'relation', $id, $request->all());
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\Throwable $e) {
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
 
@@ -2360,9 +2360,24 @@ class LinkedDataApiController extends Controller
             \AhgRic\Support\AuditLog::record(request(), 'delete', 'relation', $id);
             return response()->json(['success' => true, 'id' => $id]);
         } catch (\Throwable $e) {
-            return ProblemDetails::validationFailed($e->getMessage());
+            return ProblemDetails::fromException($e, 'RiC API');
         }
     }
+
+    /** Upload types accepted, by type detected from content, with the extension stored. */
+    private const UPLOAD_TYPES = [
+        'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/tiff' => 'tif',
+        'application/pdf' => 'pdf',
+        'audio/mpeg' => 'mp3', 'audio/wav' => 'wav', 'audio/x-wav' => 'wav', 'audio/ogg' => 'ogg', 'audio/flac' => 'flac', 'audio/x-flac' => 'flac',
+        'video/mp4' => 'mp4', 'video/webm' => 'webm', 'video/quicktime' => 'mov', 'video/ogg' => 'ogv',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation' => 'pptx',
+        'application/vnd.oasis.opendocument.text' => 'odt',
+        'application/vnd.oasis.opendocument.spreadsheet' => 'ods',
+        'application/msword' => 'doc', 'application/vnd.ms-excel' => 'xls',
+        'text/plain' => 'txt', 'text/csv' => 'csv',
+    ];
 
     /**
      * POST /api/ric/v1/upload
@@ -2381,9 +2396,19 @@ class LinkedDataApiController extends Controller
 
         // Capture file metadata BEFORE move() — once the temp file moves,
         // SplFileInfo's stat-based methods (getSize / getMimeType) fail.
+        // The type is read from the file's content, never from what the client
+        // says, and only the allowlisted types are kept (audit SVC-01): files
+        // are served from this origin, so HTML, SVG or script must never land.
         $origName = $file->getClientOriginalName();
-        $origMime = $file->getClientMimeType() ?: ($file->getMimeType() ?: 'application/octet-stream');
+        $origMime = $file->getMimeType() ?: 'application/octet-stream';
         $origSize = $file->getSize();
+        $ext = self::UPLOAD_TYPES[$origMime] ?? null;
+        if ($ext === null) {
+            return ProblemDetails::unsupportedMediaType(
+                "Files of type {$origMime} are not accepted. Accepted: images (JPEG, PNG, GIF, WebP, TIFF), PDF, audio, video and office documents.",
+                ['code' => 'type_not_allowed', 'detected_type' => $origMime]
+            );
+        }
 
         $maxBytes = (int) env('OPENRIC_UPLOAD_MAX_BYTES', 100 * 1024 * 1024); // 100 MB default
         if ($origSize > $maxBytes) {
@@ -2391,7 +2416,6 @@ class LinkedDataApiController extends Controller
         }
 
         // Destination: /usr/share/nginx/OpenRiC/storage/app/uploads/YYYY/MM/{uuid}.{ext}
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'bin');
         $uuid = (string) \Illuminate\Support\Str::uuid();
         $relative = sprintf('%s/%s/%s.%s', date('Y'), date('m'), $uuid, $ext);
         $absRoot = storage_path('app/uploads');

@@ -302,7 +302,7 @@ class TaxonomyApiController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Failed to create term',
-                'message' => $e->getMessage(),
+                'message' => \AhgCore\Support\SafeError::message($e, 'API'),
             ], 500);
         }
     }
@@ -357,7 +357,7 @@ class TaxonomyApiController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Failed to update term',
-                'message' => $e->getMessage(),
+                'message' => \AhgCore\Support\SafeError::message($e, 'API'),
             ], 500);
         }
     }
@@ -389,7 +389,7 @@ class TaxonomyApiController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Failed to delete term',
-                'message' => $e->getMessage(),
+                'message' => \AhgCore\Support\SafeError::message($e, 'API'),
             ], 500);
         }
     }

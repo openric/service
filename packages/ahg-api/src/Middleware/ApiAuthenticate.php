@@ -92,8 +92,9 @@ class ApiAuthenticate
             return $this->deny($request, 413, 'Payload Too Large', "Open-write requests are capped at {$maxBytes} bytes.");
         }
 
-        // 3. Per-IP daily cap, counted from the inventory (resilient if the
-        //    table isn't migrated yet — then the cap is simply not enforced).
+        // 3. Per-IP daily cap, counted from the inventory. If the inventory
+        //    cannot be read the write is refused: no cap and no teardown
+        //    record means no open write (audit SVC-03, fail closed).
         $maxPerDay = (int) config('ahg-api.open_write.max_per_day', 100);
         try {
             $today = DB::table('openric_open_write')
@@ -103,7 +104,11 @@ class ApiAuthenticate
             if ($today >= $maxPerDay) {
                 return $this->deny($request, 429, 'Too Many Requests', "Daily open-write limit ({$maxPerDay}) reached for this address.");
             }
-        } catch (\Throwable $e) { /* table missing → skip the cap */ }
+        } catch (\Throwable $e) {
+            \AhgCore\Support\SafeError::reference($e, 'open-write cap');
+
+            return $this->deny($request, 503, 'Service Unavailable', 'Open write is unavailable at the moment; use an API key.');
+        }
 
         // 4. Grant minimal scope and mark the request.
         $request->attributes->set('api_key_id', null);
@@ -111,24 +116,39 @@ class ApiAuthenticate
         $request->attributes->set('api_scopes', ['read', 'write']);
         $request->attributes->set('open_write', true);
 
-        $response = $this->checkScopes($request, $next, $requiredScopes);
-
-        // 5. Inventory the created entity for teardown.
+        // 5. Create and inventory in one transaction: if the teardown row
+        //    cannot be written, the creation is rolled back and refused.
+        $inventoryFailed = null;
         try {
-            if ($response->getStatusCode() === 201) {
-                $body = json_decode($response->getContent(), true);
-                if (!empty($body['id'])) {
-                    DB::table('openric_open_write')->insert([
-                        'entity_id'   => (int) $body['id'],
-                        'entity_type' => substr(strrchr('/' . $request->path(), '/'), 1),
-                        'ip'          => $request->ip(),
-                        'created_at'  => now(),
-                    ]);
+            return DB::transaction(function () use ($request, $next, $requiredScopes, &$inventoryFailed) {
+                $response = $this->checkScopes($request, $next, $requiredScopes);
+                if ($response->getStatusCode() === 201) {
+                    $body = json_decode($response->getContent(), true);
+                    if (!empty($body['id'])) {
+                        try {
+                            DB::table('openric_open_write')->insert([
+                                'entity_id'   => (int) $body['id'],
+                                'entity_type' => substr(strrchr('/' . $request->path(), '/'), 1),
+                                'ip'          => $request->ip(),
+                                'created_at'  => now(),
+                            ]);
+                        } catch (\Throwable $e) {
+                            $inventoryFailed = $e;
+                            throw $e;
+                        }
+                    }
                 }
-            }
-        } catch (\Throwable $e) { /* inventory failure must not break the response */ }
 
-        return $response;
+                return $response;
+            });
+        } catch (\Throwable $e) {
+            if ($inventoryFailed !== $e) {
+                throw $e;
+            }
+            \AhgCore\Support\SafeError::reference($e, 'open-write inventory');
+
+            return $this->deny($request, 503, 'Service Unavailable', 'Open write is unavailable at the moment; nothing was saved. Use an API key.');
+        }
     }
 
     protected function checkScopes(Request $request, Closure $next, array $requiredScopes)

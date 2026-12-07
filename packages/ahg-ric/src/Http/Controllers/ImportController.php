@@ -108,7 +108,7 @@ class ImportController extends Controller
             } catch (\Throwable $e) {
                 $errors[] = [
                     'row'   => $idx + 1,
-                    'error' => $e->getMessage(),
+                    'error' => \AhgCore\Support\SafeError::message($e, 'API'),
                     'label' => $row[$labelField] ?? null,
                 ];
                 Log::warning("[openric:import] row {$idx} failed: " . $e->getMessage());

@@ -457,7 +457,7 @@ class ActorApiController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Failed to update actor',
-                'message' => $e->getMessage(),
+                'message' => \AhgCore\Support\SafeError::message($e, 'API'),
             ], 500);
         }
     }
@@ -491,7 +491,7 @@ class ActorApiController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'error' => 'Failed to delete actor',
-                'message' => $e->getMessage(),
+                'message' => \AhgCore\Support\SafeError::message($e, 'API'),
             ], 500);
         }
     }
