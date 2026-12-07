@@ -1,0 +1,30 @@
+name: Tests
+
+# Copyright (C) 2026 Johan Pieterse / Plain Sailing iSystems. AGPL 3.0.
+#
+# The service's own suite (170 tests on 7 December 2026), on an in-memory SQLite
+# database. Added after it was found that nothing ran it: three tests had failed
+# unnoticed because they took their address from the live .env. phpunit.xml now
+# pins APP_URL, so the suite runs the same anywhere.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  phpunit:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, intl, gd, zip
+          tools: composer:v2
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php vendor/bin/phpunit
