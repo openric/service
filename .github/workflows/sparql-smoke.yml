@@ -68,7 +68,7 @@ jobs:
       - name: Test the graph comparison script
         run: bin/compare-graph --self-test
 
-      # The package's feature tests and the export tests, on the in-memory SQLite database of phpunit.xml.
+      # The service's whole suite, on the in-memory SQLite database of phpunit.xml.
       # rdflib compares the three export formats, as the conformance probe does (openric/service#19).
       - name: Install rdflib for the export comparison
         run: python3 -m pip install --quiet rdflib
@@ -79,9 +79,5 @@ jobs:
         run: |
           # A throwaway key for this run: the runner has no .env, and pages with a session need one.
           export APP_KEY="base64:$(openssl rand -base64 32)"
-          vendor/bin/phpunit --colors=never --exclude-group smoke \
-            packages/ahg-ric/tests/Feature \
-            packages/ahg-ric/tests/Unit/JsonLdConverterTest.php \
-            packages/ahg-ric/tests/Unit/RicSerializationServiceTest.php \
-            packages/ahg-ric/tests/Unit/ShaclValidationServiceTest.php \
-            packages/ahg-ric/tests/Unit/SparqlQueryServiceTest.php
+          # The whole suite (7 Dec 2026): a hand-picked list left the application's and ahg-ric-model's tests unrun.
+          vendor/bin/phpunit --colors=never --exclude-group smoke
