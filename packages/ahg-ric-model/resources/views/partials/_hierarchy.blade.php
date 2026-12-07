@@ -3,8 +3,10 @@
 
   Progressive enhancement: built on native <details>/<summary>, so keyboard
   navigation, expand/collapse, and screen-reader semantics work with zero
-  JS. Alpine layers on top to persist open/closed state per node to
-  sessionStorage, so a user's expansions survive page navigation.
+  JS. A few lines of plain script remember each node's open/closed state
+  in sessionStorage, so a user's expansions survive page navigation. It is a
+  nested list, not an ARIA tree: that role promises arrow-key handling the
+  page does not have.
 
   Call sites pass `$nodes` (the tree shape returned by
   OntologyService::getHierarchy()) and `$version`.
@@ -16,28 +18,24 @@
 
 <script>
     /*
-     * One-time registration — script runs only once regardless of how many
-     * times this partial is included on a page.
+     * Remember each node's open or closed state for the session. Plain script:
+     * the site's Content-Security-Policy forbids eval, which the Alpine.js
+     * build used before needed, so the state was silently never kept.
+     * Runs once however many times this partial is included.
      */
     if (!window.ricHierarchyInit) {
         window.ricHierarchyInit = true;
-        document.addEventListener('alpine:init', () => {
-            Alpine.data('ricTreeNode', () => ({
-                init() {
-                    const id = this.$el.dataset.nodeId;
-                    if (!id) return;
-                    try {
-                        const stored = sessionStorage.getItem('ric-tree:' + id);
-                        if (stored === 'open')  this.$el.open = true;
-                        if (stored === 'closed') this.$el.open = false;
-                    } catch (e) { /* storage disabled — harmless */ }
-                    this.$el.addEventListener('toggle', () => {
-                        try {
-                            sessionStorage.setItem('ric-tree:' + id, this.$el.open ? 'open' : 'closed');
-                        } catch (e) { /* storage disabled */ }
-                    });
-                },
-            }));
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('details.ric-tree-node[data-node-id]').forEach(function (el) {
+                try {
+                    var stored = sessionStorage.getItem('ric-tree:' + el.dataset.nodeId);
+                    if (stored === 'open') { el.open = true; }
+                    if (stored === 'closed') { el.open = false; }
+                } catch (e) { /* storage disabled: harmless */ }
+                el.addEventListener('toggle', function () {
+                    try { sessionStorage.setItem('ric-tree:' + el.dataset.nodeId, el.open ? 'open' : 'closed'); } catch (e) { /* storage disabled */ }
+                });
+            });
         });
     }
 </script>
@@ -58,7 +56,7 @@
     .ric-tree-node > summary:focus-visible { outline: 2px solid #1c7ed6; outline-offset: 1px; }
 </style>
 
-<ul class="ric-tree" role="tree">
+<ul class="ric-tree">
     @foreach ($nodes as $node)
         @include('ahg-ric-model::partials._hierarchy-node', ['node' => $node, 'version' => $version])
     @endforeach

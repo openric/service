@@ -143,14 +143,15 @@ class RoutesTest extends TestCase
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('listUrlsAndLabels')]
-    public function test_list_pages_render_alpine_filter_and_data_search_attrs(string $path, string $label): void
+    public function test_list_pages_render_the_filter_and_data_search_attrs(string $path, string $label): void
     {
         $latest = (string) config('ahg-ric-model.versions.latest');
         $body = $this->get("/reference/ric-cm/{$latest}/{$path}")->assertOk()->getContent();
 
-        // Alpine wiring
-        $this->assertStringContainsString('x-data="ricListFilter"', $body, "{$path}: missing Alpine x-data");
-        $this->assertStringContainsString('x-ref="table"', $body,        "{$path}: missing x-ref on table");
+        // Plain-script filter (no Alpine: the CSP forbids the eval its build needs).
+        $this->assertStringContainsString('data-ric-filter>', $body,       "{$path}: missing filter wrapper");
+        $this->assertStringContainsString('data-ric-filter-input', $body,  "{$path}: missing filter input");
+        $this->assertStringNotContainsString('x-data', $body,              "{$path}: Alpine markup left behind");
         $this->assertStringContainsString('role="search"', $body,        "{$path}: missing role=search on filter");
 
         // Every row carries a data-search attribute (DOM-based filter).
@@ -173,12 +174,16 @@ class RoutesTest extends TestCase
         $this->assertStringContainsString('@media print', $body,      'print stylesheet absent');
     }
 
-    public function test_entity_detail_toggle_exposes_aria_expanded(): void
+    public function test_entity_detail_sections_expand_without_script(): void
     {
         $latest = (string) config('ahg-ric-model.versions.latest');
         $body = $this->get("/reference/ric-cm/{$latest}/entities/RiC-E04")->assertOk()->getContent();
-        // The Show/Hide toggles must bind aria-expanded for screen readers.
-        $this->assertStringContainsString(':aria-expanded="open"', $body, 'aria-expanded not bound on expand toggle');
+        // Show/Hide is native <details>/<summary>: the browser exposes the
+        // expanded state to screen readers and the keyboard, and the CSP
+        // cannot block it (the Alpine toggles it replaced were dead buttons).
+        $this->assertStringContainsString('<details class="ric-more">', $body, 'inherited sections should be native <details>');
+        $this->assertStringContainsString('<summary><h2 class="h5 d-inline">', $body, 'section heading should be the summary');
+        $this->assertStringNotContainsString('@click', $body, 'Alpine toggle left behind');
     }
 
     // --- Phase 4 — detail-view polish --------------------------------------------------
@@ -255,10 +260,10 @@ class RoutesTest extends TestCase
         // Progressive-enhancement: tree is native <details>/<summary>, not only JS.
         $this->assertStringContainsString('<details', $body, 'hierarchy tree should use native <details>');
         $this->assertStringContainsString('class="ric-tree"', $body, 'tree wrapper missing');
-        $this->assertStringContainsString('role="tree"', $body, 'ARIA tree role missing');
+        $this->assertStringNotContainsString('role="tree"', $body, 'no ARIA tree role without arrow-key handling');
 
-        // Alpine wiring for per-node sessionStorage persistence.
-        $this->assertStringContainsString('x-data="ricTreeNode"', $body, 'per-node Alpine component missing');
+        // Plain-script per-node sessionStorage persistence; no Alpine anywhere.
+        $this->assertStringNotContainsString('alpinejs', $body, 'Alpine.js still loaded; the CSP blocks it');
         $this->assertStringContainsString("sessionStorage.getItem('ric-tree:'", $body, 'session persistence read missing');
         $this->assertStringContainsString("sessionStorage.setItem('ric-tree:'", $body, 'session persistence write missing');
 

@@ -5,11 +5,11 @@
 
     <h1 class="h3 mb-3">Relations ({{ count($relations) }})</h1>
 
-    <div x-data="ricListFilter" x-init="init($refs.table)">
+    <div data-ric-filter>
         @include('ahg-ric-model::partials._search-filter', ['placeholder' => 'Filter by name, ID, domain, or range', 'totalLabel' => 'relations'])
 
         <div class="table-responsive">
-            <table class="table table-sm align-middle" x-ref="table">
+            <table class="table table-sm align-middle">
                 <thead>
                     <tr>
                         <th style="width:8em;">ID</th>

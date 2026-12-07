@@ -7,11 +7,11 @@
 
     <p class="text-muted small mb-3">Characteristics that qualify a relation — its certainty, validity dates, role, source.</p>
 
-    <div x-data="ricListFilter" x-init="init($refs.table)">
+    <div data-ric-filter>
         @include('ahg-ric-model::partials._search-filter', ['placeholder' => 'Filter by name, ID, or definition', 'totalLabel' => 'relation attributes'])
 
         <div class="table-responsive">
-            <table class="table table-sm align-middle" x-ref="table">
+            <table class="table table-sm align-middle">
                 <thead>
                     <tr>
                         <th style="width:8em;">ID</th>

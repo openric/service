@@ -6,7 +6,8 @@
     <title>{{ $pageTitle ?? 'RiC-CM Reference' }} — OpenRiC</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    {{-- No Alpine.js: its build needs eval, which this site's Content-Security-Policy forbids. Show/hide is native <details>; printing opens them. --}}
+    <script>window.addEventListener('beforeprint', function () { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); });</script>
 
     {{-- Shared OpenRiC shell: header, canonical RiC entity colours and design
          tokens, served from openric.org so the four surfaces read as one
@@ -17,7 +18,6 @@
             data-product="Model Reference" data-footer="false"></script>
 
     <style>
-        [x-cloak] { display: none !important; }
         body { padding-top: 3.5rem; }
         code.ric-id { font-family: var(--bs-font-monospace); font-size: 0.9em; color: #6f42c1; }
         /* Task-first entry cards. The RiC code stays visible but secondary -
@@ -26,11 +26,14 @@
         .task-entry:hover { background: #f8f9fa; border-color: #dee2e6; }
         .ric-tag { display: inline-block; padding: 0.15rem 0.4rem; border-radius: 0.2rem; font-size: 0.78rem;
                    background: #f1f3f5; color: #495057; }
-        .ric-tag-inherited { background: #e7f5ff; color: #1c7ed6; }
-        .ric-tag-browsing  { background: #fff4e6; color: #f76707; }
+        .ric-tag-inherited { background: #e7f5ff; color: #1864ab; }
+        .ric-tag-browsing  { background: #fff4e6; color: #9a3412; }
+        details.ric-more > summary { cursor: pointer; }
+        details.ric-more > summary::after { content: " Show"; font-size: 0.875rem; color: #1864ab; }
+        details.ric-more[open] > summary::after { content: " Hide"; }
         .crumb-sep::before { content: "›"; margin: 0 0.4rem; color: #adb5bd; }
         .subtle-card { border: 1px solid #e9ecef; }
-        .attribution { font-size: 0.78rem; color: #868e96; border-top: 1px solid #e9ecef; margin-top: 3rem; padding-top: 1rem; }
+        .attribution { font-size: 0.78rem; color: #5c636a; border-top: 1px solid #e9ecef; margin-top: 3rem; padding-top: 1rem; }
 
         /* Keyboard-visible focus indicator — WCAG 2.4.7. */
         a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
@@ -49,7 +52,6 @@
             .navbar, .skip-link, [role="search"], button.btn-link, button.btn-outline-secondary { display: none !important; }
             body { padding-top: 0; }
             main.container { max-width: none; padding: 0; }
-            [x-cloak] { display: revert !important; }
             a { color: inherit; text-decoration: none; }
             a[href]::after { content: " (" attr(href) ")"; font-size: 0.75em; color: #6c757d; word-break: break-all; }
             .attribution { page-break-inside: avoid; }

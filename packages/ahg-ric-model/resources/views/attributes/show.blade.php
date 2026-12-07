@@ -36,13 +36,13 @@
     </section>
 
     @if (!empty($attribute['inheritedBy']))
-        <section class="mb-4" x-data="{ open: false }">
-            <h2 class="h5">
+        <section class="mb-4">
+            <details class="ric-more">
+            <summary><h2 class="h5 d-inline">
                 Also applies to <span class="badge bg-secondary">{{ count($attribute['inheritedBy']) }}</span>
-                <button type="button" class="btn btn-sm btn-link" @click="open = !open" x-text="open ? 'Hide' : 'Show'" :aria-expanded="open" aria-controls="inherited-by-panel"></button>
                 <span class="ric-tag ric-tag-inherited small">inherited by</span>
-            </h2>
-            <div id="inherited-by-panel" x-show="open" x-cloak>
+            </h2></summary>
+            <div id="inherited-by-panel">
                 <p class="text-muted small mb-2">Sub-classes that inherit this attribute. Click a subclass to see its full declared-plus-inherited view.</p>
                 <ul>
                     @foreach ($attribute['inheritedBy'] as $d)
@@ -54,6 +54,7 @@
                     @endforeach
                 </ul>
             </div>
+        </details>
         </section>
     @endif
 

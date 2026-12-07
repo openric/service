@@ -91,12 +91,13 @@
     @endif
 
     @if (!empty($relation['domainDescendants']) || !empty($relation['rangeDescendants']))
-        <section class="mb-4" x-data="{ open: false }">
-            <h2 class="h5">
-                Subclasses covered <button type="button" class="btn btn-sm btn-link" @click="open = !open" x-text="open ? 'Hide' : 'Show'" :aria-expanded="open" aria-controls="subclasses-covered"></button>
+        <section class="mb-4">
+            <details class="ric-more">
+            <summary><h2 class="h5 d-inline">
+                Subclasses covered
                 <span class="ric-tag ric-tag-browsing small">browsing aid</span>
-            </h2>
-            <div id="subclasses-covered" x-show="open" x-cloak>
+            </h2></summary>
+            <div id="subclasses-covered">
                 <p class="text-muted small mb-2">These are navigation shortcuts. The relation's declared domain and range are the single entries above; the subclass lists below are provided for quick jumping only, not as part of the relation's semantic definition.</p>
                 <div class="row">
                     <div class="col-md-6">
@@ -117,6 +118,7 @@
                     </div>
                 </div>
             </div>
+        </details>
         </section>
     @endif
 @endsection

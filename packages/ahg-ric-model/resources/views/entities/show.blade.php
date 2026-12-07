@@ -86,15 +86,13 @@
         @endif
     </section>
 
-    <section class="mb-4" x-data="{ open: false }">
-        <h2 class="h5">
+    <section class="mb-4">
+        <details class="ric-more">
+        <summary><h2 class="h5 d-inline">
             Inherited attributes <span class="badge bg-secondary">{{ count($inheritedAttributes) }}</span>
-            @if (count($inheritedAttributes) > 0)
-                <button type="button" class="btn btn-sm btn-link" @click="open = !open" x-text="open ? 'Hide' : 'Show'" :aria-expanded="open" aria-controls="inherited-attributes-panel"></button>
-            @endif
-        </h2>
+        </h2></summary>
         @if (count($inheritedAttributes) > 0)
-            <div id="inherited-attributes-panel" x-show="open" x-cloak>
+            <div id="inherited-attributes-panel">
                 <table class="table table-sm">
                     <thead><tr><th style="width:7em;">ID</th><th>Name</th><th>Inherited from</th></tr></thead>
                     <tbody>
@@ -113,17 +111,16 @@
                 </table>
             </div>
         @endif
+    </details>
     </section>
 
-    <section class="mb-4" x-data="{ open: false }">
-        <h2 class="h5">
+    <section class="mb-4">
+        <details class="ric-more">
+        <summary><h2 class="h5 d-inline">
             Inherited relations <span class="badge bg-secondary">{{ count($inheritedRelations) }}</span>
-            @if (count($inheritedRelations) > 0)
-                <button type="button" class="btn btn-sm btn-link" @click="open = !open" x-text="open ? 'Hide' : 'Show'" :aria-expanded="open" aria-controls="inherited-relations-panel"></button>
-            @endif
-        </h2>
+        </h2></summary>
         @if (count($inheritedRelations) > 0)
-            <div id="inherited-relations-panel" x-show="open" x-cloak>
+            <div id="inherited-relations-panel">
                 <table class="table table-sm">
                     <thead><tr><th style="width:7em;">ID</th><th>Name</th><th>Range</th><th>Inherited from</th></tr></thead>
                     <tbody>
@@ -143,16 +140,17 @@
                 </table>
             </div>
         @endif
+    </details>
     </section>
 
     @if (!empty($descendants))
-        <section class="mb-4" x-data="{ open: false }">
-            <h2 class="h5">
+        <section class="mb-4">
+            <details class="ric-more">
+            <summary><h2 class="h5 d-inline">
                 Subclasses <span class="badge bg-secondary">{{ count($descendants) }}</span>
-                <button type="button" class="btn btn-sm btn-link" @click="open = !open" x-text="open ? 'Hide' : 'Show'" :aria-expanded="open" aria-controls="subclasses-panel"></button>
                 <span class="ric-tag ric-tag-browsing small">browsing aid</span>
-            </h2>
-            <div id="subclasses-panel" x-show="open" x-cloak>
+            </h2></summary>
+            <div id="subclasses-panel">
                 <p class="text-muted small mb-2">These are navigation shortcuts. The attributes and relations listed above belong to <strong>{{ $entity['name'] ?? $entity['id'] }}</strong>; each subclass may declare or inherit more of its own.</p>
                 <ul>
                     @foreach ($descendants as $d)
@@ -160,6 +158,7 @@
                     @endforeach
                 </ul>
             </div>
+        </details>
         </section>
     @endif
 @endsection

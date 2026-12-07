@@ -1,9 +1,9 @@
 @php
     $hasChildren = !empty($node['children']);
 @endphp
-<li role="treeitem">
+<li>
     @if ($hasChildren)
-        <details class="ric-tree-node" data-node-id="{{ $node['id'] }}" x-data="ricTreeNode" open>
+        <details class="ric-tree-node" data-node-id="{{ $node['id'] }}" open>
             <summary>
                 <a href="{{ route('reference.ric-cm.entities.show', ['version' => $version, 'id' => $node['id']]) }}">{{ $node['name'] ?? $node['id'] }}</a>
                 <code class="ric-id">{{ $node['id'] }}</code>
