@@ -9,17 +9,6 @@ on:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    services:
-      # The image the Workspace's CI uses, pinned; FUSEKI_DATASET_1 creates the dataset the service queries. Before
-      # 2 Dec 2026 no dataset existed and the test passed without reaching Fuseki (the service ran a Python script).
-      fuseki:
-        image: stain/jena-fuseki@sha256:b1d0c96f19adddef417520184471ac816cf36c6e72936a88ea02b29f4305929a # 5.1.0
-        env:
-          ADMIN_PASSWORD: fuseki-ci
-          FUSEKI_DATASET_1: openric
-        ports:
-          - 3030:3030
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,10 +34,16 @@ jobs:
           php-version: '8.3'
           extensions: mbstring, xml, curl
 
-      - name: Wait for Fuseki
-        run: |
-          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:3030/\$/ping && break; sleep 2; done
-          curl -fsS -o /dev/null http://localhost:3030/\$/ping
+      # The triple store, as on the live host: Fuseki 6.3.0 with its sign-in rules and the dataset the service queries.
+      # No public 6.3.0 image exists to run as a service, hence bin/ci-fuseki (the Workspace's CI uses the same).
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Fuseki 6.3.0
+        run: bin/ci-fuseki openric fuseki-ci
 
       - name: Install dependencies
         run: |
