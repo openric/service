@@ -18,7 +18,7 @@ echo "1. run area $N"
 docker run --rm -v /var/lib:/host alpine:3 sh -c "test ! -e /host/fuseki6 && mkdir -p /host/fuseki6/databases /host/fuseki6/lucene-ric /host/fuseki6/logs /host/fuseki6/backups \
   && cp -a /host/fuseki/config.ttl /host/fuseki/shiro.ini /host/fuseki/templates /host/fuseki/system_files /host/fuseki6/ \
   && mkdir /host/fuseki6/configuration && cp -a /host/fuseki/configuration/*.ttl /host/fuseki6/configuration/ \
-  && chown -R 100:101 /host/fuseki6 && chmod 750 /host/fuseki6"
+  && chown -R 100:101 /host/fuseki6 && chmod 700 /host/fuseki6"
 
 echo "2. export from 5.6.0"
 rm -rf "$D" && mkdir -p "$D"

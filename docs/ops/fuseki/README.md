@@ -16,7 +16,7 @@ Run it as the owner of the data:
       -p 127.0.0.1:3030:3030 -p 192.168.122.1:3030:3030 \
       -v /var/lib/fuseki6:/fuseki ahg/jena-fuseki:6.3.0 --port=3030
 
-The full server reads the run area exactly as 5.x did: `config.ttl`, every file in `configuration/`, and `shiro.ini` for sign-in. Reads are open; `/data`, `/update` and the admin pages (`/$/`) need the admin password, as before.
+The full server reads the run area exactly as 5.x did: `config.ttl`, every file in `configuration/`, and `shiro.ini` for sign-in. Reads are open; `/data`, `/update` and the admin pages (`/$/`) need the admin password, as before. `shiro.ini` holds that password and is readable by every account, so `/var/lib/fuseki6` is owned by 100:101 with mode 700.
 
 ## How it was moved
 
