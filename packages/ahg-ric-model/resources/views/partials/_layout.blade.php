@@ -65,9 +65,10 @@
 
 <nav class="navbar fixed-top navbar-expand-md bg-body-tertiary border-bottom">
     <div class="container-fluid">
-        <a class="navbar-brand" href="{{ route('reference.ric-cm.index', ['version' => $version ?? config('ahg-ric-model.versions.latest')]) }}">
-            OpenRiC &middot; <span class="text-muted">RiC-CM Reference</span>
-        </a>
+        <span class="navbar-brand">
+            <a class="text-reset text-decoration-none" href="https://openric.org/">OpenRiC</a> &middot;
+            <a class="text-muted text-decoration-none" href="{{ route('reference.ric-cm.index', ['version' => $version ?? config('ahg-ric-model.versions.latest')]) }}">RiC-CM Reference</a>
+        </span>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
             <span class="navbar-toggler-icon"></span>
         </button>
