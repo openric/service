@@ -2,21 +2,19 @@
 
 namespace AhgCore\Commands;
 
+use AhgApi\Services\WebhookService;
 use Illuminate\Console\Command;
 
 class WebhookRetryCommand extends Command
 {
-    protected $signature = 'ahg:webhook-retry
-        {--limit= : Limit number of webhooks to retry}
-        {--max-attempts=5 : Maximum retry attempts per webhook}';
+    protected $signature = 'ahg:webhook-retry {--limit=50 : The most deliveries to try again in one run}';
 
-    protected $description = 'Retry failed webhook deliveries';
+    protected $description = 'Try again the webhook deliveries that failed and are due (five attempts in all)';
 
-    public function handle(): int
+    public function handle(WebhookService $webhooks): int
     {
-        $this->info('Retrying failed webhook deliveries...');
-        // TODO: Implement failed webhook retry
-        $this->info('Webhook retry complete.');
-        return 0;
+        $this->info($webhooks->processRetries(max(1, (int) $this->option('limit'))).' webhook deliveries tried again.');
+
+        return self::SUCCESS;
     }
 }

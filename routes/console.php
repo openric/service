@@ -25,3 +25,8 @@ Schedule::command('openric:rebuild-graph')
     ->dailyAt('03:00')
     ->timezone('Africa/Johannesburg')
     ->withoutOverlapping();
+
+// A webhook delivery that failed is tried again when it is due: after 1, 2, 4 and 8 minutes, then given up.
+Schedule::command('ahg:webhook-retry')
+    ->everyMinute()
+    ->withoutOverlapping(10);

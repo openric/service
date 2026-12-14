@@ -170,20 +170,28 @@ class WebhookService
     /**
      * Process pending retries.
      */
-    public function processRetries(): int
+    public function processRetries(int $limit = 50): int
     {
         $pending = DB::table('ahg_webhook_delivery')
             ->where('status', 'failed')
             ->where('attempt_count', '<', 5)
             ->whereNotNull('next_retry_at')
             ->where('next_retry_at', '<=', now())
-            ->limit(50)
+            // A webhook switched off or deleted since is not tried again.
+            ->whereIn('webhook_id', DB::table('ahg_webhook')->where('is_active', 1)->select('id'))
+            ->orderBy('next_retry_at')
+            ->limit($limit)
             ->get();
 
         $processed = 0;
         foreach ($pending as $delivery) {
-            $this->deliver($delivery->id);
-            $processed++;
+            // Claimed first, so two runs, or Heratio on the same tables, do not send it twice.
+            $claimed = DB::table('ahg_webhook_delivery')->where('id', $delivery->id)->where('status', 'failed')
+                ->where('attempt_count', $delivery->attempt_count)->update(['status' => 'pending']);
+            if ($claimed === 1) {
+                $this->deliver($delivery->id);
+                $processed++;
+            }
         }
 
         return $processed;
