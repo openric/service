@@ -73,7 +73,7 @@ class BoundedBackendsTest extends TestCase
     {
         $marker = sprintf('29.%06d', random_int(1, 999999)); // a sleep length no other process uses
         $t = microtime(true);
-        exec(Bounded::command("sh -c 'trap \"\" TERM; sleep $marker'", 1).' 2>&1', $out, $rc);
+        exec(Bounded::command("sh -c 'trap \"\" TERM; exec sleep $marker'", 1).' 2>&1', $out, $rc);
         $this->assertLessThan(8, microtime(true) - $t);
         $this->assertSame(137, $rc, 'killed two seconds after TERM was ignored');
         $this->assertSame([], self::processesWith("sleep $marker"), 'no child process is left running');
