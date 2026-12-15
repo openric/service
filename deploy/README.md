@@ -37,6 +37,10 @@ The uptime check (`deploy/uptime-check.sh`) and the freshness workflow both trea
 
 The service runs on a PHP pool of its own, `openric` (`deploy/php-fpm-openric.conf`, socket `/run/php-fpm.openric-service.sock`, up to 10 workers). OpenRiC Workspace has `openric-workspace` (up to 15 workers). Before that, both shared the host's pool `www` with PSIS, AtoM and other sites, and a crawler flood on those sites starved them on 4 December 2026 (`docs/findings/2026-12-04-hang.md`). To install the pools or set them up again, run `sudo bash deploy/apply-openric-pools.sh`. It checks each step and puts everything back if a check fails. The slow log is `/var/log/php8.3-fpm.openric.slow.log`.
 
+### Time limits on outside calls
+
+From 15 December 2026 nothing the service calls out to can hold a PHP worker for good. Every HTTP call has a timeout (the health check's store probe 3 seconds, SPARQL queries 30). Every outside program a request starts runs under `timeout`: `convert` for thumbnails and the SHACL check 60 seconds, `pdftotext` 30 and `pdfinfo` 10. A program that hangs is stopped and the request fails as it would on a bad file; one that ignores the stop is killed two seconds later. The only program left without a limit is the admin RiC sync, which is started in the background on purpose. `tests/Unit/BoundedBackendsTest.php` fails on any new call without a limit.
+
 ### Where the store runs
 
 Fuseki 6.3.0 runs in the Docker container `fuseki` (image `ahg/jena-fuseki:6.3.0`), on `127.0.0.1:3030`, with its data in `/var/lib/fuseki6`. It has been live since 8 December 2026. Fuseki 5.6.0's data in `/var/lib/fuseki` is kept for rollback. `/opt/fuseki` points to an old 5.1.0 unpack and is not what runs. Check it directly with `curl http://localhost:3030/$/ping`.

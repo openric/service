@@ -182,7 +182,7 @@ class TtsController extends Controller
 
         $escapedPath = escapeshellarg($filePath);
         $cmd = sprintf('%s -l %d -enc UTF-8 -nopgbrk %s -', $pdftotext, $maxPages, $escapedPath);
-        $output = shell_exec($cmd . ' 2>/dev/null');
+        $output = shell_exec(\AhgCore\Support\Bounded::command($cmd, 30) . ' 2>/dev/null');
 
         return $output !== null ? $output : false;
     }
@@ -198,7 +198,7 @@ class TtsController extends Controller
         }
 
         $escapedPath = escapeshellarg($filePath);
-        $output = shell_exec(sprintf('%s %s 2>/dev/null', $pdfinfo, $escapedPath));
+        $output = shell_exec(\AhgCore\Support\Bounded::command(sprintf('%s %s', $pdfinfo, $escapedPath), 10) . ' 2>/dev/null');
 
         if ($output && preg_match('/Pages:\s*(\d+)/', $output, $matches)) {
             return (int) $matches[1];

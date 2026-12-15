@@ -61,7 +61,7 @@ class Thumbnailer
         );
         $out = [];
         $rc  = 0;
-        exec($cmd, $out, $rc);
+        exec(\AhgCore\Support\Bounded::command($cmd, 60), $out, $rc);
         if ($rc !== 0 || !file_exists($abs)) {
             Log::warning('[Thumbnailer] convert failed', ['source' => $sourceAbs, 'cmd' => $cmd, 'rc' => $rc, 'out' => implode("\n", $out)]);
             return null;
