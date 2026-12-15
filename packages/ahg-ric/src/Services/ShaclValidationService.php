@@ -92,7 +92,7 @@ class ShaclValidationService
             escapeshellarg($this->shapesPath)
         );
 
-        $output = shell_exec($command);
+        $output = shell_exec(\AhgCore\Support\Bounded::command($command, 60));
         unlink($tempFile);
 
         // Parse output
