@@ -393,4 +393,48 @@ class PublishedOnlyTest extends TestCase
             @rmdir($dir);
         }
     }
+
+    /**
+     * Restore (15 Dec 2026): last.json and withdrawn.json are the only record that a withdrawn record was ever
+     * published. Lost, it answers 404 and is never noted again; restored from a backup, it answers 410 with its date.
+     */
+    public function test_a_withdrawn_record_answers_410_again_after_its_state_files_are_restored(): void
+    {
+        config(['ahg-ric.fuseki.dataset' => 'test-tombstone-restore']);
+        $dir = storage_path('app/openric-graph/test-tombstone-restore');
+        $backup = storage_path('app/openric-graph/test-tombstone-restore-backup');
+        @mkdir($dir, 0775, true);
+        @mkdir($backup, 0775, true);
+        file_put_contents($dir.'/last.json', json_encode(['ids' => ['records' => ['published-fonds']]]));
+        \AhgRic\Support\Tombstones::record('test-tombstone-restore', ['records/published-file'], []);
+        $date = \AhgRic\Support\Tombstones::withdrawnAt('records', 'published-file');
+        DB::table('status')->where('object_id', self::PUBLISHED_CHILD)->update(['status_id' => 159]);
+
+        try {
+            $this->getJson('/api/ric/v1/records/published-file')->assertStatus(410);
+            foreach (['last.json', 'withdrawn.json'] as $name) {
+                copy($dir.'/'.$name, $backup.'/'.$name);
+                unlink($dir.'/'.$name);
+            }
+
+            // Lost: the service no longer knows the record was published.
+            $this->getJson('/api/ric/v1/records/published-file')->assertNotFound();
+
+            foreach (['last.json', 'withdrawn.json'] as $name) {
+                copy($backup.'/'.$name, $dir.'/'.$name);
+            }
+            $gone = $this->getJson('/api/ric/v1/records/published-file')->assertStatus(410);
+            $this->assertSame('records/published-file', $gone->json('entity'));
+            $this->assertSame($date, $gone->json('withdrawn'), 'the restored register keeps the date');
+            $this->assertStringNotContainsString('Published file', $gone->getContent());
+            $this->get('/id/record/published-file', ['Accept' => 'application/ld+json'])->assertStatus(410);
+            $this->getJson('/api/ric/v1/records/draft-file')->assertNotFound();
+            $this->get('/id/record/published-fonds', ['Accept' => 'application/ld+json'])->assertStatus(303);
+        } finally {
+            foreach ([$dir, $backup] as $d) {
+                array_map('unlink', glob($d.'/*') ?: []);
+                @rmdir($d);
+            }
+        }
+    }
 }
