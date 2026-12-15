@@ -25,7 +25,7 @@ Dr Johan Pieterse, 29 November 2026. The freeze on Heratio, PSIS and OpenRiC (23
 | 13 | **Workspace: the three archive functions of Heratio it lacks**: export and import of an institution's own field definitions, and a warning when a community's consent is about to end. | Decided 14 Dec 2026, after the freeze. The Workspace's scope, in his words: "ultimately should be Heratio without the GLAM/DAM and only be Archive" | openric/workspace/issues/19 |
 | 14 | **Workspace: condition reports** on a unit of description or an instantiation, after Heratio's `ahg-condition`. | **Done.** Freeze lifted for this item by Dr Pieterse, 14 Dec 2026; released as v0.0.193. Loans and the valuation of accessions stay as they are | openric/workspace#20 |
 | 12 | **Service: retry failed webhook deliveries.** `WebhookService::processRetries` works but nothing calls it, and `ahg:webhook-retry` is one of the empty commands, so a delivery that fails is never tried again. No webhook is registered today. | **Done** 14 Dec 2026: the command works and runs every minute | Orphan code audit, 14 Dec 2026 |
-| 15 | **Service: move to Laravel 13.** The service runs Laravel 12 (12.77.0 since 15 Dec 2026); Laravel 12 gets security fixes only until 24 February 2027. The Workspace is already on 13. | Whether it counts as hardening under the freeze, and when | Dependency audit of 14 Dec 2026, commit 91c6a88 |
+| 15 | **Service: move to Laravel 13.** The service runs Laravel 12 (12.77.0 since 15 Dec 2026); Laravel 12 gets security fixes only until 24 February 2027. The Workspace is already on 13. | Whether it counts as hardening under the freeze, and when | openric/service#22 (plan); dependency audit of 14 Dec 2026, commit 91c6a88 |
 
 ## Released with the freeze waived
 
