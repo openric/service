@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.24 — 2026-12-15
+
+- Conformance: verified against spec v0.61.13 (the read-only probe of 15 December passed every declared profile), so the service declares it
 ## v0.18.23 — 2026-12-15
 
 - Security: Laravel 12.77.0 and Guzzle 7.18.0 for the advisories of 9 December; hardening: health reports the service degraded when the triple store does not answer within 3 seconds, and the service and the Workspace get PHP pools of their own (deploy/apply-openric-pools.sh); defect: failed webhook deliveries are retried; Fuseki 6.3.0; the 88 empty ahg:* commands removed
