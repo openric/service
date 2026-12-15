@@ -2,7 +2,7 @@
 
 ## What this is
 
-A standalone Laravel 12 app that serves `/api/ric/v1/*`. It reuses Heratio's
+A standalone Laravel 12 app (12.77.0; the move to Laravel 13 is openric/service#22) that serves `/api/ric/v1/*`. It reuses Heratio's
 `ahg-ric`, `ahg-api`, and `ahg-core` packages via a composer `path` repo that
 points at `/usr/share/nginx/heratio/packages/*`. No code duplication — every
 fix pushed to Heratio's packages is picked up here on the next request.
@@ -19,8 +19,23 @@ cd /usr/share/nginx/OpenRiC
 php artisan serve --port=8100 --host=127.0.0.1
 # in another shell:
 curl http://127.0.0.1:8100/api/ric/v1/health
-# {"status":"ok","service":"RIC-O Linked Data API","version":"1.0"}
+# {"status":"ok","service":"RIC-O Linked Data API","version":"...","store":{"status":"ok","ms":12},"scheduled":{...}}
 ```
+
+### What `/health` reports
+
+`/health` always answers 200 with JSON. Read the `status` field:
+
+- `ok`: the service is running and the triple store answered a trivial `ASK {}` query.
+- `degraded`: the store did not answer within the bound. `store.status` is then `unreachable`. The service waits at most 2 seconds to connect and 3 seconds for an answer, so `/health` answers within about 3 seconds even when the store hangs. On 4 December 2026 the store hung while `/health` still said `ok`. That is why the store check was added.
+
+`store.ms` is how long the check took. `scheduled` lists when each scheduled command last succeeded. A command is stale after 30 hours, or if it has never succeeded.
+
+The uptime check (`deploy/uptime-check.sh`) and the freshness workflow both treat anything but `ok` as a failure.
+
+### Where the store runs
+
+Fuseki 6.3.0 runs in the Docker container `fuseki` (image `ahg/jena-fuseki:6.3.0`), on `127.0.0.1:3030`, with its data in `/var/lib/fuseki6`. It has been live since 8 December 2026. Fuseki 5.6.0's data in `/var/lib/fuseki` is kept for rollback. `/opt/fuseki` points to an old 5.1.0 unpack and is not what runs. Check it directly with `curl http://localhost:3030/$/ping`.
 
 ## Production wiring — already provisioned
 
