@@ -16,6 +16,12 @@ This log tracks every cherry-pick or drift event between the two trees, so we ca
 
 ## Entries
 
+### 2026-12
+
+- **2026-12-15** | `divergence` | `packages/ahg-ric/routes/api.php` (spec_version) | heratio@unchanged | openric@v0.18.24 | **The service declares spec v0.61.13.** The read-only probe of 15 December 2026 from the v0.61.13 tag passed every declared profile (docs/status/2026-12-15-status.md). Between v0.61.12 and v0.61.13 only the shapes changed (openric/spec#80); the service's own copy `tools/ric_shacl_shapes.ttl` is not yet brought in line.
+- **2026-12-15** | `divergence` | `packages/ahg-ric/routes/api.php` (`/health`), `deploy/php-fpm-openric*.conf`, `deploy/apply-openric-pools.sh`, lock file | heratio@unchanged | openric@v0.18.23 (`80926b3`) | **Health checks the store; own PHP pools; Laravel 12.77.0.** `/health` asks Fuseki `ASK {}` within 3 seconds and reports degraded otherwise. The service and the Workspace run on PHP pools of their own after the crawler flood of 4 December (docs/findings/2026-12-04-hang.md). Laravel 12.77.0 and Guzzle 7.18.0 for the advisories of 9 December.
+- **2026-12-14** | `divergence` | `packages/*/src/Console/Commands` (88 `ahg:*` commands) | heratio@unchanged | openric@v0.18.23 (`835f02a`) | **The empty commands copied from Heratio are removed.** Each reported that it was done and did nothing. Archive functions belong to the Workspace (approved by Dr Johan Pieterse, 14 December 2026).
+
 ### 2026-11
 
 - **2026-12-01** | `divergence` | `packages/ahg-ric/routes/api.php` (spec_version) | heratio@unchanged | openric@v0.18.19 (`d3be4ef`) | **The service declares spec v0.61.12.** The read-only probe of 1 December 2026 passed every declared profile, the round-trip write check skipped for want of a key (docs/status/2026-12-01-status.md). Direction: none.
