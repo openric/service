@@ -246,10 +246,21 @@ Route::prefix('api/ric/v1')->middleware(['throttle:60,1', 'api.cors', ProfileNeg
     Route::get('/health', function () {
         // The service's own release, as the service description reports it.
         $release = json_decode((string) @file_get_contents(base_path('version.json')), true);
+        // The triple store answers a trivial ASK within a short bound, or the service is
+        // degraded: on 4 Dec 2026 the store hung while this still said ok.
+        $started = microtime(true);
+        try {
+            $answered = \Illuminate\Support\Facades\Http::connectTimeout(2)->timeout(3)->asForm()
+                ->accept('application/sparql-results+json')
+                ->post(config('ahg-ric.fuseki_endpoint').'/sparql', ['query' => 'ASK {}'])->successful();
+        } catch (\Throwable) {
+            $answered = false;
+        }
         return response()->json([
-            'status' => 'ok',
+            'status' => $answered ? 'ok' : 'degraded',
             'service' => 'RIC-O Linked Data API',
             'version' => $release['version'] ?? 'unknown',
+            'store' => ['status' => $answered ? 'ok' : 'unreachable', 'ms' => (int) round((microtime(true) - $started) * 1000)],
             // When each scheduled command last succeeded; stale after 30 hours or if it never has.
             'scheduled' => \AhgRic\Support\ScheduleLedger::report(),
         ]);

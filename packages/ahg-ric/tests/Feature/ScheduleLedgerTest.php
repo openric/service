@@ -14,6 +14,7 @@ namespace Tests\Feature;
 use AhgRic\Support\ScheduleLedger;
 use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ScheduleLedgerTest extends TestCase
@@ -36,6 +37,7 @@ class ScheduleLedgerTest extends TestCase
 
     public function test_every_scheduled_command_is_listed_and_stale_until_it_succeeds(): void
     {
+        Http::fake(['*' => Http::response(['boolean' => true])]); // the store's own check is StoreHealthTest
         $scheduled = $this->getJson('/api/ric/v1/health')->assertOk()->assertJsonPath('status', 'ok')->json('scheduled');
         foreach (['openric:rebuild-graph', 'openric:daily-digest'] as $name) {
             $this->assertArrayHasKey($name, $scheduled);
