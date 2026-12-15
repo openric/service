@@ -112,6 +112,21 @@ From v0.18.16 a withdrawn record gets a tombstone. Each rebuild notes the entiti
 
 From v0.18.16 each record also names the record set it sits in (`rico:isOrWasIncludedIn` and `rico:isDirectlyIncludedIn`), so the public SPARQL graph holds the hierarchy. Before that it held none. The SPARQL Access profile (section 4.4) lists the direction in which each relation is written.
 
+### Restoring the graph from a backup
+
+The backup is taken just before each nightly rebuild, so it holds the graph as it stood before that run; the next rebuild brings a restored graph up to date from the API in any case. A restore drill on 15 December 2026 loaded `backup-20261215-010022.nt` into a separate Fuseki 6.3.0 container and got back all 35,001 triples, identical to the file line for line (blank node names aside). To repeat it without touching the live store:
+
+```
+docker run -d --rm --name fuseki-restore-drill -p 127.0.0.1:3399:3399 ahg/jena-fuseki:6.3.0 --port=3399 --mem --update /drill
+curl -X PUT -H 'Content-Type: application/n-triples' --data-binary @storage/app/openric-graph/openric/backup-YYYYMMDD-HHMMSS.nt 'http://127.0.0.1:3399/drill/data?default'
+curl -H 'Accept: text/csv' --data-urlencode 'query=SELECT (COUNT(*) AS ?n) WHERE {?s ?p ?o}' http://127.0.0.1:3399/drill/sparql
+docker stop fuseki-restore-drill
+```
+
+To restore the live graph itself, send the same `PUT` to `http://127.0.0.1:3030/openric/data?default` with the Fuseki login from `.env`; the next rebuild will raise "OpenRiC graph was altered" once, because the store no longer holds what the last build wrote. Restore `last.json` and `withdrawn.json` to the same folder too (see above).
+
+The backups, `last.json` and `withdrawn.json` are on this host's disk only. No backup job of the service copies them elsewhere yet (issue #21).
+
 ## 7. API keys
 
 Mint keys with `openric:issue-key` (or `ric:mint-service-key` for the Heratio service key) and switch them off with `openric:revoke-key`. A raw key is shown once, at minting. Delete routes need the `delete` scope, not `write`.
