@@ -96,6 +96,8 @@ Dr Johan Pieterse, 16 December 2026: after the demo data was filled in, "plan to
 
 **Found 16 December (from the Heratio session):** the shared graph store holds more Heratio data than the `ric` dataset. `openric-model`, which the service reads for the RiC-O ontology, also holds Heratio production's RiC records (2,919 `urn:ahg:ric:*` subjects) and graphs from heratio.org. `ric` holds 905 PSIS records, vocabularies and inference graphs. Heratio reads from `openric-model` but writes to `ric`. So the cut is: the service keeps only the ontology in a dataset of its own; Heratio and PSIS get their own store with their records. No dataset is dropped or emptied until Heratio's own store has its copy and the Heratio session confirms.
 
+**Heratio's side, 16 December:** Heratio dev and production no longer set `RIC_API_URL` or `RIC_SERVICE_API_KEY`. No Heratio page was reading the service; the only tie was Heratio's DCAT description, which now advertises Heratio's own endpoints. The service's database has no API keys at all (the export left them behind), so Heratio's key, and any other key issued before the switch, no longer works. Nobody had requested a key and the logs show no refused calls; a new write key is minted with `php artisan ric:mint-service-key` when one is needed. Heratio's own store and its identifier base are still open on Heratio's side.
+
 **The order, to 100%:**
 
 1. Dr Pieterse: decision 2 (may the sample be published, with or without client material such as the Egyptian Boat), and the separate server's address and access.
