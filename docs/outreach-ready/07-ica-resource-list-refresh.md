@@ -21,7 +21,7 @@ Only the fields below change; everything else in both rows stays as it is.
 **prospects**
 
 - Now: In development since 19 October 2026; release v0.0.171 on 27 November 2026. V0.1, the first release meant for archivists, has not been reached yet. AGPL-3.0
-- New: In development since 19 October 2026; version 1.0.2 released on 15 December 2026. Version 1.0 was released without an outside archivist or installer review, as its release notes say; a screen reader test is still to be done. AGPL-3.0
+- New: In development since 19 October 2026; version 1.0.2 released on 15 December 2026. AGPL-3.0
 
 ## Checks before submitting
 
