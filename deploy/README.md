@@ -2,15 +2,10 @@
 
 ## What this is
 
-A standalone Laravel 13 app (13.47.0 since the move in openric/service#22) that serves `/api/ric/v1/*`. It reuses Heratio's
-`ahg-ric`, `ahg-api`, and `ahg-core` packages via a composer `path` repo that
-points at `/usr/share/nginx/heratio/packages/*`. No code duplication — every
-fix pushed to Heratio's packages is picked up here on the next request.
+A standalone Laravel 13 app (13.47.0 since the move in openric/service#22) that serves `/api/ric/v1/*`. Its code came from Heratio's
+`ahg-ric`, `ahg-api` and `ahg-core` packages and now lives in this repository under `packages/`; composer loads only `./packages/*`, so nothing is shared with Heratio at run time.
 
-During Phase 4.3 (current), this app **shares Heratio's MySQL database** —
-the `ric_*` tables, `relation`, `object`, `slug`, `ahg_dropdown`. Heratio and
-this service are both read/write clients. Phase 4.3 Option B moves RiC tables
-to a separate DB.
+Since 16 December 2026 the service has its own MySQL database, `openric_reference`, on this host, with its own user whose rights cover that database only. It was loaded once from Heratio with `php artisan openric:split-export FILE`, and the service no longer reads Heratio's database. Laravel's own tables (cache, sessions, jobs) come from the service's migrations: `php artisan migrate`. The database password must be quoted in `.env` (`DB_PASSWORD="..."`): an unquoted `#` starts a comment and cuts the value. The plan for the rest of the split is in `docs/plans/2026-12-05-heratio-split.md`.
 
 ## Local test
 
@@ -159,6 +154,4 @@ php artisan ric:verify-split  # should return 15 pass, 0 fail
 
 ## Rollback
 
-Blank `RIC_API_URL` in Heratio's `.env`. Heratio reverts to in-process RiC.
-The service at `ric.theahg.co.za/api/ric/v1/*` keeps running harmlessly
-(shared DB — no data loss).
+Of the switch to the service's own database: copy `.env.bak-heratio-20261216` back over `.env` (it points at Heratio's database). Anything written since the switch (counts, questions, key requests) stays in `openric_reference`.
