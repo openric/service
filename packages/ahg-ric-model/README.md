@@ -14,7 +14,7 @@ HTTP routes, Blade views, and console commands land in Phase 2+ (see `docs/plans
 
 ## Install
 
-This package is a path-repository dependency of OpenRiC. If you're adding it to another Laravel 12 app:
+This package is a path-repository dependency of OpenRiC. If you're adding it to another Laravel 12 or 13 app:
 
 ```bash
 composer require ahg/ric-model

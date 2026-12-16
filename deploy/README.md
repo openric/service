@@ -2,7 +2,7 @@
 
 ## What this is
 
-A standalone Laravel 12 app (12.77.0; the move to Laravel 13 is openric/service#22) that serves `/api/ric/v1/*`. It reuses Heratio's
+A standalone Laravel 13 app (13.47.0 since the move in openric/service#22) that serves `/api/ric/v1/*`. It reuses Heratio's
 `ahg-ric`, `ahg-api`, and `ahg-core` packages via a composer `path` repo that
 points at `/usr/share/nginx/heratio/packages/*`. No code duplication — every
 fix pushed to Heratio's packages is picked up here on the next request.
