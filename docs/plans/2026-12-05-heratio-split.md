@@ -98,6 +98,8 @@ Dr Johan Pieterse, 16 December 2026: after the demo data was filled in, "plan to
 
 **Heratio's side, 16 December:** Heratio dev and production no longer set `RIC_API_URL` or `RIC_SERVICE_API_KEY`. No Heratio page was reading the service; the only tie was Heratio's DCAT description, which now advertises Heratio's own endpoints. The service's database has no API keys at all (the export left them behind), so Heratio's key, and any other key issued before the switch, no longer works. Nobody had requested a key and the logs show no refused calls; a new write key is minted with `php artisan ric:mint-service-key` when one is needed. Heratio's own store and its identifier base are still open on Heratio's side.
 
+**16 December, later:** Heratio has its own triple store (container `fuseki-heratio` on 127.0.0.1:3031), and from Heratio v1.172.52 nothing in Heratio reads or writes the service's store on 3030. Heratio copied its graphs read-only and left the rest. Still in the service's container: `/ric` (905 PSIS records, vocabularies) and the `urn:atom:auth-res` graphs in `/openric-model`, which belong with PSIS and OpenRiC. Both datasets stay untouched for about a week, to 23 December, as Heratio's fallback. After that the service moves its ontology to a dataset of its own, and the PSIS graphs go to PSIS. SASA's `.env` still names `localhost:3030/ric`, which nothing uses any more.
+
 **The order, to 100%:**
 
 1. Dr Pieterse: decision 2 (may the sample be published, with or without client material such as the Egyptian Boat), and the separate server's address and access.
