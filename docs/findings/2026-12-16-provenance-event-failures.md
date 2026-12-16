@@ -20,3 +20,12 @@ Every production and accumulation activity was classified from the database (`ri
 ## What would make the checks pass
 
 Data entry for the 171 productions without a participant, the 38 without a date and the 24 activities without a recorded result, or withholding activities that have nothing publishable. Either way, no code change in the service is called for by these checks.
+
+## Closed the same day
+
+Dr Johan Pieterse decided the reference data is demonstration data and may be completed with made-up values. On 16 December, in the service's own database:
+- 39 undated activities got the demo date 1950 ("1950 (demo value)");
+- 171 productions without a participant now name "OpenRiC Demo Creator";
+- 33 activities with no published result each got a new demo record as their result ("Demo record: result of ...").
+
+Every added value is marked as demo data, and the scripts and logs are in `storage/app/demo-fill-20261216/`. The probe against the live service afterwards: 77 pass, 0 fail, 5 skip.
