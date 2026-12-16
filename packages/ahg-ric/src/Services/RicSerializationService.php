@@ -1181,6 +1181,9 @@ class RicSerializationService
             ->map(fn($do) => [
                 '@type' => 'rico:Instantiation',
                 'rico:identifier' => $do->name,
+                // The file name is the only name a digital object has; the spec's InstantiationShape requires a
+                // title, as the RiC-native instantiations above already give one.
+                'rico:title' => $do->name,
                 'openricx:hasMimeType' => $do->mime_type ?? null,
                 'rico:hasExtent' => [
                     '@type' => 'rico:Extent',
@@ -1480,6 +1483,9 @@ class RicSerializationService
         foreach ($rows as $r) {
             $entry = [
                 '@type' => 'rico:Rule',
+                // RuleShape requires a title; the restriction type is its name ("community_permission_required"
+                // becomes "Community permission required").
+                'rico:title' => ucfirst(str_replace('_', ' ', (string) $r->restriction_type)) ?: 'Access restriction',
                 'rico:hasOrHadRuleType' => ['@id' => 'https://openric.org/vocab/rule-type/access-restriction'],
                 'openricx:restrictionType' => $r->restriction_type,
             ];
