@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.18.25 — 2026-12-16
+
+- Hardening: Laravel 13.47.0 (from 12.77.0), before Laravel 12's security support ends on 24 February 2027
+- Closes #22
 ## v0.18.24 — 2026-12-15
 
 - Conformance: verified against spec v0.61.13 (the read-only probe of 15 December passed every declared profile), so the service declares it
