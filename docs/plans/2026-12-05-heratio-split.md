@@ -94,6 +94,8 @@ Dr Johan Pieterse, 16 December 2026: after the demo data was filled in, "plan to
 
 **Answered 16 December 2026:** decision 2, the sample is published in the repository with the client material; decision 4 changes to the same server for now (a separate database and user on this host's MySQL 8.0), a separate server later.
 
+**Found 16 December (from the Heratio session):** the shared graph store holds more Heratio data than the `ric` dataset. `openric-model`, which the service reads for the RiC-O ontology, also holds Heratio production's RiC records (2,919 `urn:ahg:ric:*` subjects) and graphs from heratio.org. `ric` holds 905 PSIS records, vocabularies and inference graphs. Heratio reads from `openric-model` but writes to `ric`. So the cut is: the service keeps only the ontology in a dataset of its own; Heratio and PSIS get their own store with their records. No dataset is dropped or emptied until Heratio's own store has its copy and the Heratio session confirms.
+
 **The order, to 100%:**
 
 1. Dr Pieterse: decision 2 (may the sample be published, with or without client material such as the Egyptian Boat), and the separate server's address and access.
