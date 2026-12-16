@@ -46,8 +46,9 @@ foreach ($pluralMap as $segment => $plural) {
         $accept = (string) request()->header('Accept', '');
         $browser = str_contains($accept, 'text/html') && !str_contains($accept, 'application/ld+json');
 
-        return $browser
+        // The answer depends on Accept, so caches must key on it (spec viewing-api §3.2: MUST set Vary: Accept).
+        return ($browser
             ? redirect($recordPage . "/{$segment}/{$key}", 303)
-            : redirect('/api/ric/v1/' . $plural . '/' . $key, 303);
+            : redirect('/api/ric/v1/' . $plural . '/' . $key, 303))->header('Vary', 'Accept');
     })->where('key', '[A-Za-z0-9\-_]+');
 }
