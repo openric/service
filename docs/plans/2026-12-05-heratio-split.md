@@ -110,7 +110,9 @@ Until step 4, nothing new may read the `heratio` database (as before). Steps 2-4
 - 8 entities compared field by field, today's demo values included: 7 identical, 1 differs only in sending no result list where live sends an empty one (the draft result was not copied);
 - the probe: §6.4 (every activity has a date) now passes with the demo dates; §6.2 and §6.3 still fail on activities whose only results are drafts, left alone on purpose; the other failures come from the local address.
 
-The live service still reads Heratio until the cut-over release. Before it: the export must include the framework tables (or the cut-over runs the migrations as above), and a fresh export is taken on the day.
+**16 December 2026, 08:52 UTC: the live service is on `openric_reference`.** A fresh export was loaded, then `.env` was switched (backup `.env.bak-heratio-20261216`). A first attempt failed for a few minutes because an unquoted `#` in the new password ended the value in `.env`; quoting it fixed that. After the switch: health ok, all eight list totals as before, sample entities, SPARQL and the explorer answer, and the cache writes to the new database. The service no longer reads Heratio's database.
+
+Still to do: the move to ric.openric.org; the NAS folder; the `.env` leftovers; Heratio's four handover items; removing the `ric` dataset from our store when Heratio has its own.
 
 ## Size and order
 
