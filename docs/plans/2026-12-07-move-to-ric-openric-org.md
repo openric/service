@@ -49,6 +49,7 @@ Who does each step is in brackets. "Root" means a shell with sudo on this host.
 
 1. **DNS** [you, at Xneelo]: a CNAME record `ric.openric.org` to `theahg.ddns.net`, as for `workspace`.
 2. **Certificate** [root]: `certbot certonly --nginx -d ric.openric.org`, once DNS answers.
+   - Until stage 2: `deploy/ric.openric.org.conf` (16 Dec 2026) gives the name its own certificate and a 302 to `ric.theahg.co.za`, because nginx otherwise answered it with the default site's certificate.
 3. **nginx** [root, from a script I write and you run, as with the uploads script]:
    - a `ric.openric.org` site, a copy of today's with the new name and certificate;
    - `ric.theahg.co.za` keeps its certificate and answers every request with `301` to `https://ric.openric.org$request_uri`, path and query kept;

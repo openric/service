@@ -53,6 +53,10 @@ the Flask community site at `/` and was waiting for a Laravel app to land at
 `/app`. We don't use the `/app` prefix — instead this service serves
 `/api/ric/v1/*` directly.
 
+### ric.openric.org until the move
+
+`ric.openric.org` resolves to this host and has its own certificate (7 December 2026). Until stage 2 of the move (`docs/plans/2026-12-07-move-to-ric-openric-org.md`) the site in `deploy/ric.openric.org.conf` only answers on that certificate and sends every request on to `ric.theahg.co.za` with a 302, so the service never mints identifiers on the new name. Without the site, nginx answered the name from its default site with another site's certificate. The file's header has the apply and verify commands.
+
 ### One-shot apply
 
 ```bash
