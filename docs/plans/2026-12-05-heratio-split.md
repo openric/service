@@ -100,6 +100,8 @@ Dr Johan Pieterse, 16 December 2026: after the demo data was filled in, "plan to
 
 **16 December, later:** Heratio has its own triple store (container `fuseki-heratio` on 127.0.0.1:3031), and from Heratio v1.172.52 nothing in Heratio reads or writes the service's store on 3030. Heratio copied its graphs read-only and left the rest. Still in the service's container: `/ric` (905 PSIS records, vocabularies) and the `urn:atom:auth-res` graphs in `/openric-model`, which belong with PSIS and OpenRiC. Both datasets stay untouched for about a week, to 23 December, as Heratio's fallback. After that the service moves its ontology to a dataset of its own, and the PSIS graphs go to PSIS. SASA's `.env` still names `localhost:3030/ric`, which nothing uses any more.
 
+**16 December, NAS:** the nightly graph copy stays where it is, in its own folder `backups/openric-service` on the NAS share already mounted at `/mnt/nas/heratio` (Dr Johan Pieterse: the daily backup to the NAS already exists). No second share while the service is on the same server; the empty dataset `tank/openric` is there for the move to a server of its own.
+
 **The order, to 100%:**
 
 1. Dr Pieterse: decision 2 (may the sample be published, with or without client material such as the Egyptian Boat), and the separate server's address and access.
@@ -118,7 +120,7 @@ Until step 4, nothing new may read the `heratio` database (as before). Steps 2-4
 
 **16 December 2026, 08:52 UTC: the live service is on `openric_reference`.** A fresh export was loaded, then `.env` was switched (backup `.env.bak-heratio-20261216`). A first attempt failed for a few minutes because an unquoted `#` in the new password ended the value in `.env`; quoting it fixed that. After the switch: health ok, all eight list totals as before, sample entities, SPARQL and the explorer answer, and the cache writes to the new database. The service no longer reads Heratio's database.
 
-Still to do: the move to ric.openric.org; the NAS folder (needs an OpenRiC share on the NAS; only `heratio` and `heratio-dev` are mounted); Heratio's four handover items; removing the `ric` dataset from our store when Heratio has its own.
+Still to do: the move to ric.openric.org; Heratio's four handover items; removing the `ric` dataset from our store when Heratio has its own.
 
 ## Size and order
 
