@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.29 — 2026-12-16
+
+- Security: Symfony components updated for the advisories of 16 December 2026 (http-foundation, http-kernel, routing, mime, mailer, error-handler); composer audit clean
 ## v0.18.28 — 2026-12-16
 
 - Conformance: entity paths send Vary: Accept with their content-negotiated 303, as the Viewing API requires
