@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.18.26 — 2026-12-16
+
+- Defect: titles on digital file instantiations and access restriction rules, so the published graph meets the spec's InstantiationShape and RuleShape; the service's own unit tests run in CI
+- Closes #26
 ## v0.18.25 — 2026-12-16
 
 - Hardening: Laravel 13.47.0 (from 12.77.0), before Laravel 12's security support ends on 24 February 2027
