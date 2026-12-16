@@ -92,6 +92,10 @@ Dr Johan Pieterse, 16 December 2026: after the demo data was filled in, "plan to
 | `.env` still has `OPENRIC_FRONTEND_URL=https://heratio.theahg.co.za` and the comment "Shares Heratio's MySQL" | Leftover | Remove at the cut-over; the routes no longer read it |
 | One host: MySQL server, php-fpm, nginx and the Workspace demo reset timed after Heratio's | Shared machine | The separate server (decision 4) |
 
+**Answered 16 December 2026:** decision 2, the sample is published in the repository with the client material; decision 4 changes to the same server for now (a separate database and user on this host's MySQL 8.0), a separate server later.
+
+**Found 16 December:** the service connects to MySQL as `root`, with rights on every database on the server, not only Heratio's. Its own user with rights only on `openric_reference` is part of step 1, and closes that too.
+
 **The order, to 100%:**
 
 1. Dr Pieterse: decision 2 (may the sample be published, with or without client material such as the Egyptian Boat), and the separate server's address and access.
