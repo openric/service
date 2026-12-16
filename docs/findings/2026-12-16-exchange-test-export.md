@@ -25,3 +25,7 @@ Beyond the shapes, the export carries only what the mapping emits. Fields with n
 ## Next
 
 Release the two defect fixes, rebuild the graph, and run this check again: the Violations should fall to the 13 caused by data.
+
+## Rerun, 16 December 2026, after v0.18.27
+
+The graph built (dry run) from the service's own database `openric_reference`, after the demo values were added and v0.18.27 fixed the agent references: **0 Violations**, 138 Warnings, 574 Info, against the spec v0.61.13 shapes (from 1,225 Violations this morning). The 11 creator violations left after the demo values were not data: every creator and participant had been written as a bare `rico:Agent` under `/actor/{id}`, because the class lookup used the numeric entity type id against a map keyed by name. v0.18.27 fixes it.
