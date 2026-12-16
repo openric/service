@@ -94,8 +94,6 @@ Dr Johan Pieterse, 16 December 2026: after the demo data was filled in, "plan to
 
 **Answered 16 December 2026:** decision 2, the sample is published in the repository with the client material; decision 4 changes to the same server for now (a separate database and user on this host's MySQL 8.0), a separate server later.
 
-**Found 16 December:** the service connects to MySQL as `root`, with rights on every database on the server, not only Heratio's. Its own user with rights only on `openric_reference` is part of step 1, and closes that too.
-
 **The order, to 100%:**
 
 1. Dr Pieterse: decision 2 (may the sample be published, with or without client material such as the Egyptian Boat), and the separate server's address and access.
