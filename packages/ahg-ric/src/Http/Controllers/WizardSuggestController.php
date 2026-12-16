@@ -8,10 +8,10 @@
  * POST /api/ric/v1/wizard/suggest  { "description": "..." }
  *
  * Takes a plain-language description of archival material and returns a wizard
- * scenario (same schema as the static scenarios) proposing a RiC-CM 1.0 model.
+ * scenario (same schema as the static scenarios) proposing a RiC-CM 1.0.1 model.
  * The LLM call is proxied THROUGH the AHG gateway (never a node directly), per
  * the standing AI-gateway rule. The model's output is validated against the
- * RiC-CM 1.0 entity set and the server's relation vocabulary before it is
+ * RiC-CM 1.0.1 entity set and the server's relation vocabulary before it is
  * returned — an invalid suggestion is rejected, never shown.
  *
  * Inert until configured: returns 503 unless OPENRIC_AI_URL / OPENRIC_AI_KEY /
@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class WizardSuggestController extends Controller
 {
-    /** Valid RiC-CM 1.0 entity codes a suggestion may use. */
+    /** Valid RiC-CM 1.0.1 entity codes a suggestion may use. */
     private const ENTITIES = [
         'RiC-E02', 'RiC-E03', 'RiC-E04', 'RiC-E05', 'RiC-E06', 'RiC-E07', 'RiC-E08',
         'RiC-E09', 'RiC-E10', 'RiC-E11', 'RiC-E15', 'RiC-E16', 'RiC-E17', 'RiC-E18', 'RiC-E22', '—',
@@ -154,7 +154,7 @@ class WizardSuggestController extends Controller
         $relations = implode(', ', array_filter(self::RELATIONS, fn ($r) => $r !== ''));
 
         return <<<PROMPT
-You are an expert archival describer who models material in Records in Contexts (RiC-CM 1.0).
+You are an expert archival describer who models material in Records in Contexts (RiC-CM 1.0.1).
 Given a description of archival material, produce a STEP-BY-STEP wizard scenario in STRICT JSON
 (no markdown, no prose outside the JSON) that walks an archivist through modelling it.
 
@@ -247,7 +247,7 @@ PROMPT;
         return $s;
     }
 
-    /** Validate a suggested scenario against RiC-CM 1.0 + the relation vocabulary. */
+    /** Validate a suggested scenario against RiC-CM 1.0.1 + the relation vocabulary. */
     private function validateScenario(array $s): array
     {
         $errs = [];

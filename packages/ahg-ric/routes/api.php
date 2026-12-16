@@ -129,7 +129,7 @@ Route::prefix('api/ric/v1')->middleware(['throttle:60,1', 'api.cors', ProfileNeg
 
     // AI-assisted modelling suggestion for the openric.org wizard. Public but
     // tightly throttled; proxies the AHG gateway (inert until OPENRIC_AI_* set),
-    // validates the model's output against RiC-CM 1.0 before returning, and
+    // validates the model's output against RiC-CM 1.0.1 before returning, and
     // creates nothing. See WizardSuggestController.
     Route::post('/wizard/suggest', [WizardSuggestController::class, 'suggest'])
         ->middleware('throttle:10,1');
