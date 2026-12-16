@@ -74,6 +74,35 @@ Still to do, in order:
 4. Handover to the Heratio session: its RiC identifiers and explorer link (step 3 above).
 5. After the cut-over: OpenRiC fixes its own undated activities so the probe passes all checks, and replaces Heratio's static pages.
 
+## 16 December 2026: the plan for 100% off Heratio
+
+Dr Johan Pieterse, 16 December 2026: after the demo data was filled in, "plan to split 100% off Heratio". The steps above still stand. What has changed since 5 December, and the ties the first list missed:
+
+**Done since 5 December.** ric.openric.org has DNS, a certificate and its own nginx site (stage 1 of the move, a 302 to ric.theahg.co.za for now). The graph store is host-only. The service is on Laravel 13 with no Heratio package: `composer.json` loads only `./packages/*`, so the code is reused, not depended on.
+
+**The demo data is made up where it was missing.** On 16 December, 22 actors got a type, two got names, 39 activities got a 1950 demo date and 171 productions name a new agent, "OpenRiC Demo Creator" (919430). It sits in Heratio's database for now and comes across with the export. Backup and undo: `storage/app/demo-fill-20261216/`. That also makes decision 1 simpler: the export carries demo data that passes the spec's shapes.
+
+**Ties the first list missed:**
+
+| Tie | Direction | Cut by |
+| --- | --- | --- |
+| Heratio calls the service's API (`RIC_API_URL=https://ric.theahg.co.za/api/ric/v1` in Heratio's `.env`) | Heratio relies on OpenRiC | Handover: Heratio serves its RiC from its own code, or stops calling. The service keeps answering until Heratio confirms |
+| The `ric` dataset in the service's Fuseki container is Heratio's and is used by Heratio every day | Heratio relies on OpenRiC | Handover: Heratio runs its own store; the `ric` dataset leaves the service's container after Heratio confirms |
+| The nightly graph copy goes to `/mnt/nas/heratio/backups/openric-service` | OpenRiC writes into Heratio's share | An OpenRiC folder on the NAS (or the new server's own backups); one cron line |
+| `.env` still has `OPENRIC_FRONTEND_URL=https://heratio.theahg.co.za` and the comment "Shares Heratio's MySQL" | Leftover | Remove at the cut-over; the routes no longer read it |
+| One host: MySQL server, php-fpm, nginx and the Workspace demo reset timed after Heratio's | Shared machine | The separate server (decision 4) |
+
+**The order, to 100%:**
+
+1. Dr Pieterse: decision 2 (may the sample be published, with or without client material such as the Egyptian Boat), and the separate server's address and access.
+2. OpenRiC, on the new server: MySQL with `openric_reference` and its own user, Fuseki with only the `openric` and `openric-model` datasets, the service, TLS for ric.openric.org. Load a fresh `openric:split-export`, run `openric:rebuild-graph`, the probe, the test suite and the list comparison.
+3. OpenRiC: if decision 2 says no client material, replace those entities with demo data before the seed is committed (step 2 above).
+4. Cut-over, one release: DNS for ric.openric.org to the new server, the identifier base moves to ric.openric.org, ric.theahg.co.za answers with a permanent redirect, openric.org's pages move to the new address in one commit, the NAS copy moves to an OpenRiC folder.
+5. Handover to the Heratio session, sent at the start so it can run in parallel: its identifiers under its own domain, its explorer link, its calls to `RIC_API_URL`, and its own home for the `ric` dataset.
+6. When Heratio confirms each item: remove the service's rights on `heratio`, remove the `ric` dataset from the old container, retire the old service install on this host. Then the test of 100%: stop Heratio's database and Fuseki dataset on a copy and run the probe against the new server; it must give the same result.
+
+Until step 4, nothing new may read the `heratio` database (as before). Steps 2-4 are architecture, so they run on Dr Pieterse's word under the freeze.
+
 ## Size and order
 
 Steps 1 and 2 are one OpenRiC release, built and checked end to end before it goes live (about two to three days of work). Step 3 is the Heratio session's, after step 1. The freeze: this is architecture, so it runs only on your word, as the audit follow-up did.
