@@ -40,9 +40,10 @@ Read from github.com/IMAGIZ/mnemian-docs (41 field files and an overview; last p
 - **Instantiations.** Mnemian states that every record resource MUST have at least one instantiation and always creates one for the AtoM description itself. RiC-O 1.1 does not require an instantiation. Treating the catalogue entry as an instantiation of the records mixes up the description with the thing described.
 - **Machine guessing.** Mnemian decides physical or digital carrier, and the agent class (person, corporate body, family, group, mechanism), from keywords and a language model reading the title and scope. We take the agent class from the ISAAR type of entity and never guess.
 - **Literals.** Mnemian puts titles and names in `rico:Title` / `rico:Name` entities with `rico:textualValue`; we write `rico:title` and `rico:name` literals as the primary form (spec v0.61.10). Both are valid RiC-O 1.1; theirs is heavier to query.
+- **Terms not in RiC-O 1.1.** Checked against the RiC-O 1.1 RDF: Mnemian uses `rico:carrierType` (nine field pages; RiC-O has `rico:hasCarrierType`), `rico:AgentToRecordResourceRelation`, `rico:hasOrHadDate` and `rico:value`, none of which exist in 1.1.
 - **Where they go further.** Mnemian covers all 41 AtoM fields one by one, including rights, events and identifiers with types. That is a good checklist for us; our §7 tables cover ISAD(G), ISAAR, ISDIAH and ISDF by element instead.
 
 ## Gaps for us
 
-- Use Mnemian's 41 field files as a cross-check that our mapping has a row for every AtoM field.
+- Our mapping §7.1 lacks rows for some AtoM fields (publication status, alternative identifiers, name and place access points, the description's own control fields, rights). PSIS's RiC extractor already covers several of them, partly with non-1.1 terms. Held as item 16 on the after-the-freeze list.
 - Nobody of the three publishes a conformance verdict against a declared specification. That remains our clearest difference.
