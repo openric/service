@@ -112,7 +112,7 @@ Until step 4, nothing new may read the `heratio` database (as before). Steps 2-4
 
 **16 December 2026, 08:52 UTC: the live service is on `openric_reference`.** A fresh export was loaded, then `.env` was switched (backup `.env.bak-heratio-20261216`). A first attempt failed for a few minutes because an unquoted `#` in the new password ended the value in `.env`; quoting it fixed that. After the switch: health ok, all eight list totals as before, sample entities, SPARQL and the explorer answer, and the cache writes to the new database. The service no longer reads Heratio's database.
 
-Still to do: the move to ric.openric.org; the NAS folder; the `.env` leftovers; Heratio's four handover items; removing the `ric` dataset from our store when Heratio has its own.
+Still to do: the move to ric.openric.org; the NAS folder (needs an OpenRiC share on the NAS; only `heratio` and `heratio-dev` are mounted); Heratio's four handover items; removing the `ric` dataset from our store when Heratio has its own.
 
 ## Size and order
 
