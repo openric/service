@@ -211,4 +211,58 @@ class RicSerializationServiceTest extends TestCase
 
         return $m[1];
     }
+
+    private function callPrivate(string $method, array $args): array
+    {
+        $m = new \ReflectionMethod($this->service, $method);
+        $m->setAccessible(true);
+
+        return $m->invokeArgs($this->service, $args);
+    }
+
+    /**
+     * A digital file's instantiation carries a title, as the spec's InstantiationShape requires
+     * (the exchange test of 16 Dec 2026 found 1,211 without one).
+     */
+    public function test_a_digital_file_instantiation_has_a_title(): void
+    {
+        Schema::create('digital_object', function ($t) {
+            $t->id();
+            $t->unsignedBigInteger('object_id');
+            $t->string('name');
+            $t->string('mime_type')->nullable();
+            $t->unsignedBigInteger('byte_size')->nullable();
+        });
+        DB::table('digital_object')->insert(['object_id' => 7, 'name' => 'letter-1902.png', 'mime_type' => 'image/png', 'byte_size' => 10]);
+
+        $inst = $this->callPrivate('getInstantiationsForRecord', [7]);
+
+        $this->assertCount(1, $inst);
+        $this->assertSame('rico:Instantiation', $inst[0]['@type']);
+        $this->assertSame('letter-1902.png', $inst[0]['rico:title']);
+        $this->assertSame('letter-1902.png', $inst[0]['rico:identifier']);
+    }
+
+    /**
+     * An access restriction rule carries a title, as RuleShape requires.
+     */
+    public function test_an_access_restriction_rule_has_a_title(): void
+    {
+        Schema::create('icip_access_restriction', function ($t) {
+            $t->id();
+            $t->unsignedBigInteger('information_object_id');
+            $t->string('restriction_type')->nullable();
+            $t->string('custom_restriction_text')->nullable();
+            $t->date('start_date')->nullable();
+            $t->date('end_date')->nullable();
+            $t->boolean('applies_to_descendants')->default(false);
+        });
+        DB::table('icip_access_restriction')->insert(['information_object_id' => 7, 'restriction_type' => 'community_permission_required']);
+
+        $rules = $this->callPrivate('getAccessRestrictions', ['information_object', 7]);
+
+        $this->assertCount(1, $rules);
+        $this->assertSame('rico:Rule', $rules[0]['@type']);
+        $this->assertSame('Community permission required', $rules[0]['rico:title']);
+    }
 }
