@@ -1,0 +1,23 @@
+# OpenRiC - nightly copy of the graph folder to the NAS
+#
+# Install:
+#   sudo cp deploy/cron/openric-graph-offsite /etc/cron.d/openric-graph-offsite
+#   sudo chown root:root /etc/cron.d/openric-graph-offsite
+#   sudo chmod 0644 /etc/cron.d/openric-graph-offsite
+#
+# storage/app/openric-graph/ holds the graph backups the 03:00 rebuild writes (the last seven), and last.json and
+# withdrawn.json, the only record that a withdrawn entity was ever published. Until 16 December 2026 all of it was on
+# this host's disk only (issue #21). At 03:30, after the rebuild, this copies the folder to the NAS. Nothing is
+# deleted there, so the NAS keeps every backup the host has since pruned.
+#
+# Runs as www-data, which owns the files and may write /mnt/nas/heratio/backups. A failed copy is logged and raises a
+# Workbench notification, so it is not missed.
+#
+# Restore: see docs/deployment/production-setup.md, "Restoring the graph from a backup"; the files are the same,
+# only the folder differs.
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+MAILTO=""
+
+30 3 * * * www-data mkdir -p /mnt/nas/heratio/backups/openric-service && if rsync -a /usr/share/nginx/OpenRiC/storage/app/openric-graph/ /mnt/nas/heratio/backups/openric-service/openric-graph/ 2>>/usr/share/nginx/OpenRiC/storage/logs/graph-offsite.log; then date -Is >> /usr/share/nginx/OpenRiC/storage/logs/graph-offsite.log; else echo "$(date -Is) FAILED" >> /usr/share/nginx/OpenRiC/storage/logs/graph-offsite.log; printf '{"username":"johan","title":"OpenRiC graph copy to the NAS failed","message":"The 03:30 copy of storage/app/openric-graph to /mnt/nas/heratio/backups/openric-service failed. See storage/logs/graph-offsite.log on the host.","eventType":"alert"}' > /var/spool/workbench/notifications/openric-graph-offsite-$(date +\%Y\%m\%d).json; fi

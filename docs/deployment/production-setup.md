@@ -125,7 +125,7 @@ docker stop fuseki-restore-drill
 
 To restore the live graph itself, send the same `PUT` to `http://127.0.0.1:3030/openric/data?default` with the Fuseki login from `.env`; the next rebuild will raise "OpenRiC graph was altered" once, because the store no longer holds what the last build wrote. Restore `last.json` and `withdrawn.json` to the same folder too (see above).
 
-The backups, `last.json` and `withdrawn.json` are on this host's disk only. No backup job of the service copies them elsewhere yet (issue #21).
+From 16 December 2026 `/etc/cron.d/openric-graph-offsite` (installed from `deploy/cron/openric-graph-offsite`) copies the whole folder, backups, `last.json` and `withdrawn.json` included, to `/mnt/nas/heratio/backups/openric-service/openric-graph/` at 03:30, after the rebuild. Nothing is deleted there. Each run adds a line to `storage/logs/graph-offsite.log`; a failed copy also raises a Workbench notification.
 
 ## 7. API keys
 
