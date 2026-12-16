@@ -101,6 +101,29 @@ class RicSerializationService
         'family' => 'Family',
     ];
 
+    /** The RiC-O class of an actor's entity type, keyed by the type's term id. */
+    private const ACTOR_ENTITY_TYPE_TO_RIC = [
+        TermId::ACTOR_ENTITY_CORPORATE_BODY => 'CorporateBody',
+        TermId::ACTOR_ENTITY_PERSON => 'Person',
+        TermId::ACTOR_ENTITY_FAMILY => 'Family',
+    ];
+
+    /**
+     * A reference to an agent from another entity (a record's creator, an activity's participant, a function's agent).
+     * It uses the agent's own @id (its slug, as serializeAgent does), so the graph holds one node per agent, and its
+     * class from the entity type id. Until 16 December 2026 these references used /actor/{id} and looked the type up
+     * by name with the numeric id, so every one was a bare rico:Agent on a second node.
+     */
+    private function agentReference(int $actorId, $entityTypeId, ?string $name): array
+    {
+        $slug = DB::table('slug')->where('object_id', $actorId)->value('slug');
+        return [
+            '@id' => $this->baseUri . '/actor/' . ($slug ?: $actorId),
+            '@type' => 'rico:' . (self::ACTOR_ENTITY_TYPE_TO_RIC[(int) $entityTypeId] ?? 'Agent'),
+            'rico:name' => $name,
+        ];
+    }
+
     // Thing type to RIC mapping (boxes, containers, etc.)
     private array $thingTypeToRic = [
         'box' => 'Thing',
@@ -811,11 +834,9 @@ class RicSerializationService
             ->get();
 
         if ($participants->isNotEmpty()) {
-            $ricAct['rico:hasOrHadParticipant'] = $participants->map(fn($a) => [
-                '@id'       => $this->baseUri . '/actor/' . $a->id,
-                '@type'     => 'rico:' . ($this->actorTypeToRic[strtolower($a->entity_type_id ?? '')] ?? 'Agent'),
-                'rico:name' => $a->name,
-            ])->values()->toArray();
+            $ricAct['rico:hasOrHadParticipant'] = $participants
+                ->map(fn($a) => $this->agentReference((int) $a->id, $a->entity_type_id, $a->name))
+                ->values()->toArray();
 
             // Reified EventRelation(s) — only for participants whose role is recorded.
             $roled = $participants->filter(fn($a) => $a->role_term_id !== null && $a->role_label !== null);
@@ -823,11 +844,7 @@ class RicSerializationService
                 $ricAct['rico:thingIsSourceOfRelation'] = $roled->map(fn($a) => [
                     '@id'   => $this->baseUri . '/relation/event/' . $a->relation_id,
                     '@type' => 'rico:EventRelation',
-                    'rico:relationHasTarget' => [
-                        '@id'       => $this->baseUri . '/actor/' . $a->id,
-                        '@type'     => 'rico:' . ($this->actorTypeToRic[strtolower($a->entity_type_id ?? '')] ?? 'Agent'),
-                        'rico:name' => $a->name,
-                    ],
+                    'rico:relationHasTarget' => $this->agentReference((int) $a->id, $a->entity_type_id, $a->name),
                     'openricx:relationHasAgentRole' => [
                         '@id'       => $this->baseUri . '/roletype/' . $a->role_term_id,
                         '@type'     => 'rico:RoleType',
@@ -1162,11 +1179,7 @@ class RicSerializationService
             ->select('a.id', 'i18n.authorized_form_of_name', 'a.entity_type_id')
             ->distinct()
             ->get()
-            ->map(fn($actor) => [
-                '@id' => $this->baseUri . '/actor/' . $actor->id,
-                '@type' => 'rico:' . ($this->actorTypeToRic[strtolower($actor->entity_type_id ?? '')] ?? 'Agent'),
-                'rico:name' => $actor->authorized_form_of_name,
-            ])
+            ->map(fn($actor) => $this->agentReference((int) $actor->id, $actor->entity_type_id, $actor->authorized_form_of_name))
             ->toArray();
     }
 
@@ -1422,13 +1435,9 @@ class RicSerializationService
             ->join('actor_i18n as i18n', 'a.id', '=', 'i18n.id')
             ->where('r.subject_id', $functionId)
             ->where('r.type_id', 40)
-            ->select('a.id', 'i18n.authorized_form_of_name')
+            ->select('a.id', 'i18n.authorized_form_of_name', 'a.entity_type_id')
             ->get()
-            ->map(fn($agent) => [
-                '@id' => $this->baseUri . '/actor/' . $agent->id,
-                '@type' => 'rico:Agent',
-                'rico:name' => $agent->authorized_form_of_name,
-            ])
+            ->map(fn($agent) => $this->agentReference((int) $agent->id, $agent->entity_type_id, $agent->authorized_form_of_name))
             ->toArray();
     }
 

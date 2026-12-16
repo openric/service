@@ -265,4 +265,42 @@ class RicSerializationServiceTest extends TestCase
         $this->assertSame('rico:Rule', $rules[0]['@type']);
         $this->assertSame('Community permission required', $rules[0]['rico:title']);
     }
+    /**
+     * A record's creator is referred to by the agent's own @id (its slug) and its class from the entity type id, so
+     * the spec's creator shape sees a Person, CorporateBody or Family and the graph holds one node per agent (the
+     * exchange test of 16 Dec 2026 found every creator a bare rico:Agent under /actor/{id}).
+     */
+    public function test_a_creator_reference_has_its_class_and_the_agents_own_id(): void
+    {
+        Schema::table('actor_i18n', function ($t) {
+            $t->string('authorized_form_of_name')->nullable();
+        });
+        Schema::create('event', function ($t) {
+            $t->id();
+            $t->unsignedBigInteger('object_id');
+            $t->unsignedBigInteger('actor_id')->nullable();
+            $t->unsignedBigInteger('type_id');
+        });
+        DB::table('actor')->insert([
+            ['id' => 830, 'entity_type_id' => \AhgCore\Constants\TermId::ACTOR_ENTITY_FAMILY],
+            ['id' => 831, 'entity_type_id' => null],
+        ]);
+        DB::table('actor_i18n')->insert([
+            ['id' => 830, 'culture' => 'en', 'authorized_form_of_name' => 'Engelbrecht Family'],
+            ['id' => 831, 'culture' => 'en', 'authorized_form_of_name' => 'Unknown hand'],
+        ]);
+        DB::table('slug')->insert(['object_id' => 830, 'slug' => 'engelbrecht-family']);
+        DB::table('event')->insert([
+            ['object_id' => 7, 'actor_id' => 830, 'type_id' => \AhgCore\Constants\TermId::EVENT_TYPE_CREATION],
+            ['object_id' => 7, 'actor_id' => 831, 'type_id' => \AhgCore\Constants\TermId::EVENT_TYPE_CREATION],
+        ]);
+
+        $creators = collect($this->callPrivate('getCreatorsForRecord', [7]))->keyBy('rico:name');
+
+        $this->assertSame('rico:Family', $creators['Engelbrecht Family']['@type']);
+        $this->assertStringEndsWith('/actor/engelbrecht-family', $creators['Engelbrecht Family']['@id']);
+        // No type recorded: still the general class, and the id when there is no slug.
+        $this->assertSame('rico:Agent', $creators['Unknown hand']['@type']);
+        $this->assertStringEndsWith('/actor/831', $creators['Unknown hand']['@id']);
+    }
 }
