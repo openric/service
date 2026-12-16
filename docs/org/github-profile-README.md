@@ -34,7 +34,7 @@ Everything here is maintained by Dr Johan Pieterse, The Archive and Heritage Dig
 
 | | Workspace | Service |
 |---|---|---|
-| Application | Laravel 13, PHP 8.3 | Laravel 12, PHP 8.3 |
+| Application | Laravel 13, PHP 8.3 | Laravel 13, PHP 8.3 |
 | Store | PostgreSQL 16: the RiC entities and their relations as tables, every change audited and signed | Apache Jena Fuseki: RDF triples |
 | Search | PostgreSQL full text, close matches (pg_trgm) and search by meaning (pgvector) | SPARQL |
 | Files | An OCFL storage root, PREMIS events, scheduled fixity | |
