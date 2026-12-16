@@ -13,10 +13,10 @@ Run it as the owner of the data:
 
     docker run -d --name fuseki --user 100:101 --restart unless-stopped --memory 16g \
       -e JVM_ARGS=-Xmx8G \
-      -p 127.0.0.1:3030:3030 -p 192.168.122.1:3030:3030 \
+      -p 127.0.0.1:3030:3030 \
       -v /var/lib/fuseki6:/fuseki ahg/jena-fuseki:6.3.0 --port=3030
 
-The full server reads the run area exactly as 5.x did: `config.ttl`, every file in `configuration/`, and `shiro.ini` for sign-in. Reads are open; `/data`, `/update` and the admin pages (`/$/`) need the admin password, as before. `shiro.ini` holds that password and is readable by every account, so `/var/lib/fuseki6` is owned by 100:101 with mode 700.
+The full server reads the run area exactly as 5.x did: `config.ttl`, every file in `configuration/`, and `shiro.ini` for sign-in. It listens on this host only (127.0.0.1); until 16 December 2026 it was also published on the virtual-machine bridge (192.168.122.1), which no VM used in the week before. Reads are open; `/data`, `/update` and the admin pages (`/$/`) need the admin password, as before. `shiro.ini` holds that password and is readable by every account, so `/var/lib/fuseki6` is owned by 100:101 with mode 700.
 
 ## How it was moved
 

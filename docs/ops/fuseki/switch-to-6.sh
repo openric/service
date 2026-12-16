@@ -54,7 +54,7 @@ echo "4. switch"
 docker stop fuseki >/dev/null && docker rename fuseki fuseki-5.6.0 && docker update --restart=no fuseki-5.6.0 >/dev/null
 docker inspect fuseki-5.6.0 -f '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^JVM_ARGS=' > "$S/fuseki6.env"
 docker run -d --name fuseki --user 100:101 --restart unless-stopped --memory 16g --env-file "$S/fuseki6.env" \
-  -p 127.0.0.1:3030:3030 -p 192.168.122.1:3030:3030 -v $N:/fuseki ahg/jena-fuseki:6.3.0 --port=3030 >/dev/null
+  -p 127.0.0.1:3030:3030 -v $N:/fuseki ahg/jena-fuseki:6.3.0 --port=3030 >/dev/null
 rm -f "$S/fuseki6.env"
 for i in $(seq 1 60); do curl -sf -o /dev/null --max-time 2 http://127.0.0.1:3030/\$/ping && break; sleep 2; done
 for d in $SETS; do echo "  $d: $(n http://127.0.0.1:3030 $d)"; done
