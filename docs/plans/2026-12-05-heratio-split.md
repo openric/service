@@ -105,6 +105,13 @@ Dr Johan Pieterse, 16 December 2026: after the demo data was filled in, "plan to
 
 Until step 4, nothing new may read the `heratio` database (as before). Steps 2-4 are architecture, so they run on Dr Pieterse's word under the freeze.
 
+**16 December 2026: the database exists.** `openric_reference` is on this host's MySQL, with its own user whose rights cover that database only (it is refused Heratio's tables). Loaded from a fresh `openric:split-export`; Laravel's own tables (cache, sessions, jobs, users) built with the service's own migrations, which the export had left out. The service, run locally against it:
+- every list total equals live: 592 records, 526 agents, 247 activities, 195 places, 3 rules, 1,284 instantiations, 4 functions, 16 repositories;
+- 8 entities compared field by field, today's demo values included: 7 identical, 1 differs only in sending no result list where live sends an empty one (the draft result was not copied);
+- the probe: §6.4 (every activity has a date) now passes with the demo dates; §6.2 and §6.3 still fail on activities whose only results are drafts, left alone on purpose; the other failures come from the local address.
+
+The live service still reads Heratio until the cut-over release. Before it: the export must include the framework tables (or the cut-over runs the migrations as above), and a fresh export is taken on the day.
+
 ## Size and order
 
 Steps 1 and 2 are one OpenRiC release, built and checked end to end before it goes live (about two to three days of work). Step 3 is the Heratio session's, after step 1. The freeze: this is architecture, so it runs only on your word, as the audit follow-up did.
