@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.28 — 2026-12-16
+
+- Conformance: entity paths send Vary: Accept with their content-negotiated 303, as the Viewing API requires
 ## v0.18.27 — 2026-12-16
 
 - Defect: creator and participant references carry the agent's class (Person, CorporateBody, Family) and its own @id, so the published graph has no Violations against the spec's shapes
