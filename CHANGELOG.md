@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.27 — 2026-12-16
+
+- Defect: creator and participant references carry the agent's class (Person, CorporateBody, Family) and its own @id, so the published graph has no Violations against the spec's shapes
 ## v0.18.26 — 2026-12-16
 
 - Defect: titles on digital file instantiations and access restriction rules, so the published graph meets the spec's InstantiationShape and RuleShape; the service's own unit tests run in CI
