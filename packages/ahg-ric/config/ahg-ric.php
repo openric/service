@@ -49,6 +49,10 @@ return [
     */
     'instance_id' => env('RICO_INSTANCE_ID', 'default'),
 
+    // The base of the entity IRIs the service writes (AhgRic\Support\Iri), apart from the address it answers on:
+    // https://w3id.org/openric since the move to ric.openric.org. Empty: the service's own address.
+    'iri_base' => env('RIC_BASE_URI', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Base URI

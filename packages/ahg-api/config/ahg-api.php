@@ -26,7 +26,7 @@ return [
     'cors' => [
         'write_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env(
             'OPENRIC_CORS_WRITE_ORIGINS',
-            'https://openric.org,https://viewer.openric.org,https://capture.openric.org,https://ric.theahg.co.za'
+            'https://openric.org,https://viewer.openric.org,https://capture.openric.org,https://ric.openric.org,https://ric.theahg.co.za'
         ))))),
     ],
 

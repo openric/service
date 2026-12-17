@@ -168,9 +168,11 @@ final class Visibility
     public static function isHiddenIri(string $value): bool
     {
         // Only this service's own IRIs and paths: an external link that happens
-        // to end in a hidden slug is someone else's resource.
+        // to end in a hidden slug is someone else's resource. Its own are on its
+        // address or under its IRI base (https://w3id.org/openric since the move).
         if (!str_starts_with($value, '/')
-            && parse_url($value, PHP_URL_HOST) !== parse_url((string) config('app.url'), PHP_URL_HOST)) {
+            && parse_url($value, PHP_URL_HOST) !== parse_url((string) config('app.url'), PHP_URL_HOST)
+            && !str_starts_with($value, Iri::base().'/')) {
             return false;
         }
         $path = rtrim((string) parse_url($value, PHP_URL_PATH), '/');
