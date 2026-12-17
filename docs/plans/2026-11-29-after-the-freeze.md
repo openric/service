@@ -55,3 +55,5 @@ From the daily plan (`~/.local/state/ahg-world-plan/openric/plan.md`), none appr
 - **Provenance & Event data:** 171 of 229 productions name no participant; filling them is data entry, Dr Pieterse's decision.
 - **Withdrawal reaching SPARQL sooner:** Heratio or PSIS would trigger a graph rebuild when a record's status changes; a handover to those projects.
 - **Archivist questions in the probe**: done in spec v0.61.11 (29 Nov 2026), twelve advisory questions, all answered by the reference service.
+
+- Inferred-Provenance profile (draft since v0.43.0): add probe checks that run shapes/profiles/inferred-provenance.shacl.ttl, have the reference service emit the markers, write its conditions to become normative; then propose it as normative (minor). Asked 17 Dec 2026.
