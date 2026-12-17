@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Http;
  * Usage:
  *   php artisan ric:verify-split               # uses env config
  *   php artisan ric:verify-split --no-writes  # reads only (safe in prod)
- *   php artisan ric:verify-split --base=https://ric.theahg.co.za/api/ric/v1 \
+ *   php artisan ric:verify-split --base=https://ric.openric.org/api/ric/v1 \
  *                                 --key=xxxx    # override env for ad-hoc tests
  */
 class VerifySplit extends Command

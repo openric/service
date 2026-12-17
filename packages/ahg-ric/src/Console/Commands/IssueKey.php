@@ -129,7 +129,7 @@ class IssueKey extends Command
     private function requesterEmailHtml(string $rawKey, array $scopes, string $expires, object $req): string
     {
         $scopesStr = htmlspecialchars(implode(', ', $scopes), ENT_QUOTES);
-        $base = rtrim((string) config('app.url', 'https://ric.theahg.co.za'), '/') . '/api/ric/v1';
+        $base = rtrim((string) config('app.url', 'https://ric.openric.org'), '/') . '/api/ric/v1';
         $baseEsc = htmlspecialchars($base, ENT_QUOTES);
         $keyEsc = htmlspecialchars($rawKey, ENT_QUOTES);
         $expiresEsc = htmlspecialchars($expires, ENT_QUOTES);
@@ -200,7 +200,7 @@ HTML;
     private function requesterEmailBody(string $rawKey, array $scopes, string $expires, object $req): string
     {
         $scopesStr = implode(', ', $scopes);
-        $base = config('app.url', 'https://ric.theahg.co.za') . '/api/ric/v1';
+        $base = config('app.url', 'https://ric.openric.org') . '/api/ric/v1';
         return <<<TXT
 Your OpenRiC API key request has been approved.
 

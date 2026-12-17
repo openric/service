@@ -141,7 +141,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $items = array_map(fn($a) => [
-            '@id' => url('/actor/' . $a->slug),
+            '@id' => \AhgRic\Support\Iri::to('/actor/' . $a->slug),
             '@type' => 'rico:' . ($a->type ?? 'Agent'),
             'rico:name' => $a->name,
         ], $agents->toArray());
@@ -213,7 +213,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $items = array_map(fn($r) => [
-            '@id' => url('/informationobject/' . $r->slug),
+            '@id' => \AhgRic\Support\Iri::to('/informationobject/' . $r->slug),
             '@type' => 'rico:' . ($r->level === 'item' ? 'Record' : 'RecordSet'),
             'rico:identifier' => $r->identifier,
             'rico:title' => $r->title,
@@ -318,7 +318,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $items = array_map(fn($f) => [
-            '@id' => url('/function/' . $f->id),
+            '@id' => \AhgRic\Support\Iri::to('/function/' . $f->id),
             '@type' => 'openricx:Function',
             'rico:name' => $f->name,
         ], $functions->toArray());
@@ -366,7 +366,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $items = array_map(fn($r) => [
-            '@id' => url('/repository/' . $r->slug),
+            '@id' => \AhgRic\Support\Iri::to('/repository/' . $r->slug),
             '@type' => 'rico:CorporateBody',
             'rico:name' => $r->name,
         ], $repos->toArray());
@@ -422,7 +422,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $items = array_map(fn($p) => [
-            '@id' => url('/place/' . $p->id),
+            '@id' => \AhgRic\Support\Iri::to('/place/' . $p->id),
             '@type' => 'rico:Place',
             'rico:name' => $p->name,
             'openric:localType' => $p->type_id,
@@ -480,7 +480,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $rows = array_map(fn($r) => [
-            '@id' => url('/rule/' . $r->id),
+            '@id' => \AhgRic\Support\Iri::to('/rule/' . $r->id),
             '@type' => 'rico:Rule',
             'rico:title' => $r->title,
             'rico:hasOrHadRuleType' => $r->type_id,
@@ -539,7 +539,7 @@ class LinkedDataApiController extends Controller
         // RiC-O 1.1 has no Activity subclasses, so every stub is rico:Activity and
         // the kind goes in rico:hasActivityType, as on GET /activities/{id}.
         $rows = array_map(fn($a) => array_filter([
-            '@id' => url('/activity/' . $a->id),
+            '@id' => \AhgRic\Support\Iri::to('/activity/' . $a->id),
             '@type' => 'rico:Activity',
             'rico:hasActivityType' => ($iri = $this->serializer->activityTypeIri($a->type_id)) ? ['@id' => $iri] : null,
             'rico:name' => $a->name,
@@ -602,7 +602,7 @@ class LinkedDataApiController extends Controller
             ->get();
 
         $rows = array_map(fn($i) => [
-            '@id' => url('/instantiation/' . $i->id),
+            '@id' => \AhgRic\Support\Iri::to('/instantiation/' . $i->id),
             '@type' => 'rico:Instantiation',
             'rico:identifier' => $i->title,
             'openricx:hasMimeType' => $i->mime_type,
@@ -707,7 +707,7 @@ class LinkedDataApiController extends Controller
 
         if (!$uri) {
             return ProblemDetails::badRequest('uri parameter required', [
-                'example' => '/api/ric/v1/graph?uri=' . url('/informationobject/my-fonds'),
+                'example' => '/api/ric/v1/graph?uri=' . \AhgRic\Support\Iri::to('/informationobject/my-fonds'),
             ]);
         }
 
@@ -722,7 +722,7 @@ class LinkedDataApiController extends Controller
 
         $ricController = new \AhgRic\Controllers\RicController();
         $instanceId = \AhgCore\Services\SettingHelper::get('ahg_ric_instance_id', 'heratio');
-        $baseUri = config('app.url', url('/'));
+        $baseUri = \AhgRic\Support\Iri::base();
 
         // Dispatch by entity type from the URI.
         $graph = null;
@@ -1621,7 +1621,7 @@ class LinkedDataApiController extends Controller
 
     private function recordNode(?object $row): ?array
     {
-        return $row ? ['@id' => url('/informationobject/' . $row->slug)] + (array) $row : null;
+        return $row ? ['@id' => \AhgRic\Support\Iri::to('/informationobject/' . $row->slug)] + (array) $row : null;
     }
 
     private function flatPlace(int $id): ?array

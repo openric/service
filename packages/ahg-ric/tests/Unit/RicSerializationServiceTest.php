@@ -114,6 +114,29 @@ class RicSerializationServiceTest extends TestCase
     /**
      * Test agent serialization returns array.
      */
+    /**
+     * With RIC_BASE_URI the IRIs are minted under it, apart from the service's address (move to ric.openric.org,
+     * 17 Dec 2026); without it, under the address as before. A hidden entity's IRI under the base is still the
+     * service's own, so it is still withheld.
+     */
+    public function test_iris_are_minted_under_the_iri_base_when_one_is_given(): void
+    {
+        $this->assertSame(rtrim(url('/'), '/').'/actor/x', \AhgRic\Support\Iri::to('/actor/x'));
+        config(['ahg-ric.iri_base' => 'https://w3id.org/openric/']);
+        $this->assertSame('https://w3id.org/openric/actor/x', \AhgRic\Support\Iri::to('/actor/x'));
+        foreach (['parent_id', 'lft', 'rgt', 'identifier'] as $c) {
+            if (! Schema::hasColumn('information_object', $c)) {
+                Schema::table('information_object', fn ($t) => $t->string($c)->nullable());
+            }
+        }
+        DB::table('information_object')->insert([['id' => 1, 'parent_id' => null], ['id' => 10, 'parent_id' => 1], ['id' => 11, 'parent_id' => 10]]);
+        DB::table('slug')->insert([['object_id' => 10, 'slug' => 'the-fonds'], ['object_id' => 11, 'slug' => 'the-file']]);
+        $file = $this->withEmptyTables(fn () => (new RicSerializationService())->serializeRecord(11));
+        $this->assertSame('https://w3id.org/openric/informationobject/the-file', $file['@id'] ?? null);
+        $this->assertSame(['@id' => 'https://w3id.org/openric/informationobject/the-fonds'], $file['rico:isOrWasIncludedIn'] ?? null);
+        $this->assertFalse(\AhgRic\Support\Visibility::isHiddenIri('https://elsewhere.example/informationobject/the-file'), 'not ours');
+    }
+
     public function test_serialize_agent_returns_array(): void
     {
         // Test with non-existent ID returns error array
