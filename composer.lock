@@ -8,7 +8,7 @@
     "packages": [
         {
             "name": "ahg/api",
-            "version": "dev-symfony-security-20261216",
+            "version": "dev-declare-current-profiles",
             "dist": {
                 "type": "path",
                 "url": "./packages/ahg-api",
@@ -41,7 +41,7 @@
         },
         {
             "name": "ahg/core",
-            "version": "dev-symfony-security-20261216",
+            "version": "dev-declare-current-profiles",
             "dist": {
                 "type": "path",
                 "url": "./packages/ahg-core",
@@ -76,7 +76,7 @@
         },
         {
             "name": "ahg/ric",
-            "version": "dev-symfony-security-20261216",
+            "version": "dev-declare-current-profiles",
             "dist": {
                 "type": "path",
                 "url": "./packages/ahg-ric",
@@ -109,7 +109,7 @@
         },
         {
             "name": "ahg/ric-model",
-            "version": "dev-symfony-security-20261216",
+            "version": "dev-declare-current-profiles",
             "dist": {
                 "type": "path",
                 "url": "./packages/ahg-ric-model",
@@ -792,16 +792,16 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.19.0",
+            "version": "7.19.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "03a172fa651c5c99bddd36c9c75e9fc0bcd75324"
+                "reference": "b63861354193ae6b39c8fba17338076742d3d38e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/03a172fa651c5c99bddd36c9c75e9fc0bcd75324",
-                "reference": "03a172fa651c5c99bddd36c9c75e9fc0bcd75324",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/b63861354193ae6b39c8fba17338076742d3d38e",
+                "reference": "b63861354193ae6b39c8fba17338076742d3d38e",
                 "shasum": ""
             },
             "require": {
@@ -900,7 +900,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.19.0"
+                "source": "https://github.com/guzzle/guzzle/tree/7.19.1"
             },
             "funding": [
                 {
@@ -916,7 +916,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-15T23:25:19+00:00"
+            "time": "2026-12-17T00:46:39+00:00"
         },
         {
             "name": "guzzlehttp/promises",
