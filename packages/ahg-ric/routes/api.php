@@ -328,12 +328,14 @@ Route::prefix('api/ric/v1')->middleware(['throttle:60,1', 'api.cors', ProfileNeg
         'latest_spec_version' => null, // filled per request below
         'spec_delta'          => 'https://openric.org/drift-log.html',
         'profiles' => [
-            ['id' => 'core-discovery',         'version' => '0.7.1', 'conformance' => 'full'],
-            ['id' => 'authority-context',      'version' => '0.5.0', 'conformance' => 'full'],
+            ['id' => 'core-discovery',         'version' => '0.7.2', 'conformance' => 'full'],
+            ['id' => 'authority-context',      'version' => '0.5.1', 'conformance' => 'full'],
             ['id' => 'graph-traversal',        'version' => '0.7.1', 'conformance' => 'full'],
-            ['id' => 'digital-object-linkage', 'version' => '0.8.0', 'conformance' => 'full'],
+            ['id' => 'digital-object-linkage', 'version' => '0.8.1', 'conformance' => 'full'],
             ['id' => 'round-trip-editing',     'version' => '0.7.0', 'conformance' => 'full'],
             ['id' => 'export-only',            'version' => '0.10.0', 'conformance' => 'full'],
+            // Declared since 17 Dec 2026: every activity now has its dates, participants and results (known issue K-10, resolved).
+            ['id' => 'provenance-event',       'version' => '0.10.1', 'conformance' => 'full'],
             [
                 'id'                     => 'sparql-access',
                 'version'                => '0.1.0',
