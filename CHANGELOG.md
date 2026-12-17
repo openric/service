@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.30 — 2026-12-17
+
+- Security and conformance: guzzle for the advisory of 17 December 2026; the service declares the profile versions it passes and Provenance & Event
 ## v0.18.29 — 2026-12-16
 
 - Security: Symfony components updated for the advisories of 16 December 2026 (http-foundation, http-kernel, routing, mime, mailer, error-handler); composer audit clean
