@@ -57,3 +57,4 @@ From the daily plan (`~/.local/state/ahg-world-plan/openric/plan.md`), none appr
 - **Archivist questions in the probe**: done in spec v0.61.11 (29 Nov 2026), twelve advisory questions, all answered by the reference service.
 
 - Inferred-Provenance profile (draft since v0.43.0): add probe checks that run shapes/profiles/inferred-provenance.shacl.ttl, have the reference service emit the markers, write its conditions to become normative; then propose it as normative (minor). Asked 17 Dec 2026.
+- **Workspace error log for staff** (Heratio parity, `/admin/errorLog`): issue openric/workspace#21, asked 17 Dec 2026.
