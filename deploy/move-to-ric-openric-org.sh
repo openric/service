@@ -21,6 +21,8 @@ BACKUP=/root/ric-move-backup
 
 restore() {
     cp -a "$BACKUP/ric.theahg.co.za.conf" "$AVAIL/ric.theahg.co.za.conf"
+    # On 17 Dec 2026 the enabled site was a copy, not a link; it was kept as ric.theahg.co.za.enabled.conf.
+    if [ -f "$BACKUP/ric.theahg.co.za.enabled.conf" ]; then cp -a "$BACKUP/ric.theahg.co.za.enabled.conf" "$ENABLED/ric.theahg.co.za.conf"; fi
     if [ -f "$BACKUP/ric.openric.org.conf" ]; then cp -a "$BACKUP/ric.openric.org.conf" "$AVAIL/ric.openric.org.conf"; fi
     cp -a "$BACKUP/env" "$APP/.env"
 }
@@ -54,6 +56,11 @@ echo "2. .env: APP_URL=https://ric.openric.org, RIC_BASE_URI=https://w3id.org/op
 cp "$APP/deploy/ric.openric.org.conf" "$AVAIL/ric.openric.org.conf"
 cp "$APP/deploy/ric.theahg.co.za.conf" "$AVAIL/ric.theahg.co.za.conf"
 ln -sf "$AVAIL/ric.openric.org.conf" "$ENABLED/ric.openric.org.conf"
+# The enabled site must be a link, or nginx goes on reading an old copy.
+if [ -f "$ENABLED/ric.theahg.co.za.conf" ] && [ ! -L "$ENABLED/ric.theahg.co.za.conf" ]; then
+    cp -a "$ENABLED/ric.theahg.co.za.conf" "$BACKUP/ric.theahg.co.za.enabled.conf"
+fi
+ln -sf "$AVAIL/ric.theahg.co.za.conf" "$ENABLED/ric.theahg.co.za.conf"
 if ! nginx -t; then
     restore
     echo "nginx -t failed: everything is put back, nothing was reloaded."
