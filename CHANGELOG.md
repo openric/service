@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.18.31 — 2026-12-17
+
+- Moved to ric.openric.org: identifiers minted under https://w3id.org/openric (RIC_BASE_URI), the old address redirecting permanently, the graph rebuilt with the new identifiers
 ## v0.18.30 — 2026-12-17
 
 - Security and conformance: guzzle for the advisory of 17 December 2026; the service declares the profile versions it passes and Provenance & Event
