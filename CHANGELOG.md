@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.19.3 — 2026-12-18
+
+- Conformance: the forms removed in spec v0.63.0 are no longer sent (rico:conditionsOfAccess on a repository, Mandate nodes on rico:authorizingMandate)
 ## v0.19.2 — 2026-12-18
 
 - Conformance: verified against spec v0.62.0 (the read-only probe of 18 December passed every declared profile), so the service declares it
