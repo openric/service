@@ -340,6 +340,8 @@ class RicSerializationServiceTest extends TestCase
             }
         });
         Schema::table('repository_i18n', fn ($t) => $t->text('access_conditions')->nullable());
+        Schema::table('information_object_i18n', fn ($t) => $t->string('title')->nullable());
+        Schema::table('function_object_i18n', fn ($t) => $t->string('authorized_form_of_name')->nullable());
         Schema::create('contact_information', fn ($t) => $t->unsignedBigInteger('actor_id'));
         Schema::create('mandate', function ($t) {
             $t->unsignedBigInteger('actor_id');
