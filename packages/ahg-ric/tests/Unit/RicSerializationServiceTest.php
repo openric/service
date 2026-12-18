@@ -326,4 +326,45 @@ class RicSerializationServiceTest extends TestCase
         $this->assertSame('rico:Agent', $creators['Unknown hand']['@type']);
         $this->assertStringEndsWith('/actor/831', $creators['Unknown hand']['@id']);
     }
+
+    /**
+     * Spec v0.63.0 removed the three forms deprecated in v0.61.0. A repository's conditions of access go out only as a
+     * Rule it is regulated by, and an agent's mandate only by rico:authorizedBy, never as a node on rico:authorizingMandate.
+     */
+    public function test_the_forms_removed_in_v0_63_0_are_not_sent(): void
+    {
+        Schema::table('information_object', fn ($t) => $t->unsignedBigInteger('repository_id')->nullable());
+        Schema::table('actor_i18n', function ($t) {
+            foreach (['authorized_form_of_name', 'mandates', 'places', 'history', 'dates_of_existence'] as $c) {
+                $t->text($c)->nullable();
+            }
+        });
+        Schema::table('repository_i18n', fn ($t) => $t->text('access_conditions')->nullable());
+        Schema::table('information_object_i18n', fn ($t) => $t->string('title')->nullable());
+        Schema::table('function_object_i18n', fn ($t) => $t->string('authorized_form_of_name')->nullable());
+        Schema::create('contact_information', fn ($t) => $t->unsignedBigInteger('actor_id'));
+        Schema::create('mandate', function ($t) {
+            $t->unsignedBigInteger('actor_id');
+            $t->text('description')->nullable();
+        });
+        Schema::create('relation', function ($t) {
+            $t->unsignedBigInteger('subject_id');
+            $t->unsignedBigInteger('object_id');
+            $t->unsignedBigInteger('type_id');
+        });
+        DB::table('actor')->insert([['id' => 840], ['id' => 841]]);
+        DB::table('actor_i18n')->insert([
+            ['id' => 840, 'culture' => 'en', 'authorized_form_of_name' => 'Riverside Archives', 'mandates' => null],
+            ['id' => 841, 'culture' => 'en', 'authorized_form_of_name' => 'Licensing Office', 'mandates' => 'Licensing Act 3 of 1902'],
+        ]);
+        DB::table('repository_i18n')->insert(['id' => 840, 'culture' => 'en', 'access_conditions' => 'By appointment']);
+
+        $repository = $this->service->serializeRepository(840);
+        $this->assertArrayNotHasKey('rico:conditionsOfAccess', $repository);
+        $this->assertSame('By appointment', $repository['rico:isOrWasRegulatedBy'][0]['rico:generalDescription']);
+
+        $agent = $this->service->serializeAgent(841);
+        $this->assertArrayNotHasKey('rico:authorizingMandate', $agent);
+        $this->assertSame('rico:Mandate', $agent['rico:authorizedBy'][0]['@type']);
+    }
 }
