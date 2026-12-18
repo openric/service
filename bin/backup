@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# =============================================================================
+# bin/backup - back up the reference service's own data, what a restore needs, together
+# =============================================================================
+# One folder holds:
+#   database.sql.gz   mysqldump of the service's own database (openric_reference since 16 December 2026)
+#   files.tar         storage/app: uploads, thumbnails, private, public, and openric-graph (the graph
+#                     backups with last.json and withdrawn.json, without which a withdrawn record
+#                     answers 404 instead of 410 after a restore)
+#   env               .env, the settings, with the application key and the database password
+#   manifest.json     the release, the database, its table and migration counts
+#   SHA256SUMS        a digest of each, which bin/restore checks before it touches anything
+#
+# The folder holds secrets (.env): it is readable by its owner only. Keep backups off this host.
+#
+#   bin/backup                        into storage/app/backups/full/
+#   bin/backup --to=/mnt/backups      into a folder of your own
+#   bin/backup --keep=14              and keep only the newest fourteen there
+#
+# A failure in any part stops it with a non-zero exit (set -e, pipefail). Run it as a user who can read
+# the code's folder, storage/ and .env (www-data or root).
+#
+# After bin/backup in the OpenRiC Workspace. Copyright (C) 2026 Johan Pieterse / Plain Sailing Information Systems
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# =============================================================================
+set -euo pipefail
+umask 077
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TO="" KEEP=0
+for arg in "$@"; do
+    case "$arg" in
+        --to=*) TO="${arg#*=}" ;;
+        --keep=*) KEEP="${arg#*=}" ;;
+        -h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) echo "Unknown option: $arg (see --help)" >&2; exit 2 ;;
+    esac
+done
+[[ "$KEEP" =~ ^[0-9]+$ ]] || { echo "--keep takes a number" >&2; exit 2; }
+TO="${TO:-$DIR/storage/app/backups/full}"
+[ -r "$DIR/.env" ] || { echo "Cannot read $DIR/.env: run as www-data or root" >&2; exit 1; }
+
+env_get() { grep -E "^$1=" "$DIR/.env" | tail -1 | cut -d= -f2- | sed 's/^"//; s/"$//'; }
+DB="$(env_get DB_DATABASE)"
+# The password goes in an option file only this process can read, never on the command line.
+MYCNF="$(mktemp)"
+trap 'rm -f "$MYCNF"' EXIT
+printf '[client]\nhost=%s\nport=%s\nuser=%s\npassword="%s"\n' "$(env_get DB_HOST)" "$(env_get DB_PORT)" "$(env_get DB_USERNAME)" "$(env_get DB_PASSWORD)" > "$MYCNF"
+
+STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+OUT="$TO/openric-service-$STAMP"
+mkdir -p "$OUT"
+echo "Backing up to $OUT"
+
+mysqldump --defaults-extra-file="$MYCNF" --single-transaction --routines --triggers --no-tablespaces "$DB" | gzip > "$OUT/database.sql.gz"
+echo "  database   $(du -h "$OUT/database.sql.gz" | cut -f1) ($DB)"
+TABLES="$(mysql --defaults-extra-file="$MYCNF" -N -e "SELECT count(*) FROM information_schema.tables WHERE table_schema='$DB'")"
+MIGRATIONS="$(mysql --defaults-extra-file="$MYCNF" -N "$DB" -e 'SELECT count(*) FROM migrations')"
+
+PARTS=()
+for part in uploads thumbnails private public openric-graph; do
+    [ -d "$DIR/storage/app/$part" ] && PARTS+=("$part")
+done
+tar -C "$DIR/storage/app" -cf "$OUT/files.tar" "${PARTS[@]}"
+echo "  files      $(du -h "$OUT/files.tar" | cut -f1) (${PARTS[*]})"
+cp "$DIR/.env" "$OUT/env"
+
+cat > "$OUT/manifest.json" <<JSON
+{
+  "made": "$STAMP",
+  "host": "$(hostname -f 2>/dev/null || hostname)",
+  "commit": "$(git -C "$DIR" describe --tags --always 2>/dev/null || echo unknown)",
+  "database": "$DB",
+  "tables": $TABLES,
+  "migrations": $MIGRATIONS,
+  "files": "${PARTS[*]}"
+}
+JSON
+(cd "$OUT" && sha256sum -- * > SHA256SUMS)
+echo "  manifest   $TABLES tables, $MIGRATIONS migrations"
+
+if [ "$KEEP" -gt 0 ]; then
+    # shellcheck disable=SC2012
+    ls -1d "$TO"/openric-service-* | sort | head -n -"$KEEP" | while read -r old; do rm -rf -- "$old"; echo "  removed    $(basename "$old")"; done
+fi
+echo "Done: $OUT"

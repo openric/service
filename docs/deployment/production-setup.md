@@ -127,6 +127,35 @@ To restore the live graph itself, send the same `PUT` to `http://127.0.0.1:3030/
 
 From 16 December 2026 `/etc/cron.d/openric-graph-offsite` (installed from `deploy/cron/openric-graph-offsite`) copies the whole folder, backups, `last.json` and `withdrawn.json` included, to `/mnt/nas/heratio/backups/openric-service/openric-graph/` at 03:30, after the rebuild. Nothing is deleted there. Each run adds a line to `storage/logs/graph-offsite.log`; a failed copy also raises a Workbench notification.
 
+### Backing up and restoring the service's own data
+
+Since 16 December 2026 the service has its own database, `openric_reference`. `bin/backup` backs up everything a restore needs into one folder, readable by its owner only:
+
+- `database.sql.gz`, a `mysqldump` of the database;
+- `files.tar`, the folders of `storage/app` that hold data (`uploads`, `thumbnails`, `private`, `public` and `openric-graph`, with `last.json` and `withdrawn.json`);
+- `env`, the settings, which hold the application key and the database password;
+- `manifest.json`, with the table and migration counts;
+- `SHA256SUMS`.
+
+Any part that fails stops it with a non-zero exit. `/etc/cron.d/openric-backup`, installed from `deploy/cron/openric-backup`, runs it at 02:45 as `www-data`, into `/mnt/nas/heratio/backups/openric-service/full/`, keeping the newest fourteen. Each run is logged in `storage/logs/backup.log`; a failed run also raises a Workbench notification.
+
+```
+sudo cp deploy/cron/openric-backup /etc/cron.d/openric-backup
+sudo -u www-data bin/backup --to=/mnt/nas/heratio/backups/openric-service/full --keep=14
+```
+
+`bin/restore --from=FOLDER` checks the digests and changes nothing. `--database=NAME` loads the dump into a database of that name, and `--files-to=PATH` unpacks the files there. Restoring over the live database and `storage/app` needs `--live --yes`. The settings are never copied over `.env`: compare them by hand.
+
+A restore drill on 18 December 2026 checked a backup's digests, unpacked its files into a scratch folder, and loaded its dump into a separate MySQL 8.0 container. All 126 tables and 5 migrations came back, as the manifest gives. To repeat it without touching the live server:
+
+```
+bin/restore --from=FOLDER --files-to=/tmp/restore-drill
+docker run -d --rm --name openric-svc-drill -e MYSQL_ROOT_PASSWORD=drill -e MYSQL_DATABASE=drill mysql:8.0
+gunzip -c FOLDER/database.sql.gz | docker exec -i openric-svc-drill mysql -uroot -pdrill drill
+docker exec openric-svc-drill mysql -uroot -pdrill -N -e "SELECT count(*) FROM information_schema.tables WHERE table_schema='drill'"
+docker stop openric-svc-drill
+```
+
 ## 7. API keys
 
 Mint keys with `openric:issue-key` (or `ric:mint-service-key` for the Heratio service key) and switch them off with `openric:revoke-key`. A raw key is shown once, at minting. Delete routes need the `delete` scope, not `write`.

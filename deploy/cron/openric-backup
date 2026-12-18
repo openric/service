@@ -1,0 +1,8 @@
+# OpenRiC reference service: nightly backup of its own data (database, storage/app files, settings)
+# to the NAS, keeping the newest fourteen. A failure writes FAILED to the log and raises a Workbench alert.
+# Install: sudo cp deploy/cron/openric-backup /etc/cron.d/openric-backup (service issue #21).
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+MAILTO=""
+
+45 2 * * * www-data if /usr/share/nginx/OpenRiC/bin/backup --to=/mnt/nas/heratio/backups/openric-service/full --keep=14 >>/usr/share/nginx/OpenRiC/storage/logs/backup.log 2>&1; then date -Is >> /usr/share/nginx/OpenRiC/storage/logs/backup.log; else echo "$(date -Is) FAILED" >> /usr/share/nginx/OpenRiC/storage/logs/backup.log; printf '{"username":"johan","title":"OpenRiC service backup failed","message":"The 02:45 backup of the reference service to /mnt/nas/heratio/backups/openric-service/full failed. See storage/logs/backup.log on the host.","eventType":"alert"}' > /var/spool/workbench/notifications/openric-backup-$(date +\%Y\%m\%d).json; fi
