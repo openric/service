@@ -143,7 +143,7 @@ def self_test():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[1], formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--base", default="https://ric.theahg.co.za/api/ric/v1")
+    ap.add_argument("--base", default="https://ric.openric.org/api/ric/v1")
     ap.add_argument("--sample", type=int, default=5)
     ap.add_argument("--offset", type=int, default=0)
     ap.add_argument("--pause", type=float, default=1.1, help="seconds before each request (the service allows 60 a minute)")

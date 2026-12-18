@@ -42,20 +42,20 @@ Fuseki 6.3.0 runs in the Docker container `fuseki` (image `ahg/jena-fuseki:6.3.0
 
 ## Production wiring — already provisioned
 
-The host already has the vhost file at
-`/etc/nginx/sites-available/ric.theahg.co.za.conf`. The current version serves
-the Flask community site at `/` and was waiting for a Laravel app to land at
-`/app`. We don't use the `/app` prefix — instead this service serves
-`/api/ric/v1/*` directly.
+Since 17 December 2026 the service is at `ric.openric.org`, from
+`/etc/nginx/sites-available/ric.openric.org.conf` (`deploy/ric.openric.org.conf`). It
+serves `/api/ric/v1/*` directly. `ric.theahg.co.za` keeps its own site
+(`deploy/ric.theahg.co.za.conf`), which only redirects permanently to the new
+address, path included.
 
-### ric.openric.org until the move
+### The move to ric.openric.org
 
-`ric.openric.org` resolves to this host and has its own certificate (7 December 2026). Until stage 2 of the move (`docs/plans/2026-12-07-move-to-ric-openric-org.md`) the site in `deploy/ric.openric.org.conf` only answers on that certificate and sends every request on to `ric.theahg.co.za` with a 302, so the service never mints identifiers on the new name. Without the site, nginx answered the name from its default site with another site's certificate. The file's header has the apply and verify commands.
+The move was made on 17 December 2026 with `deploy/move-to-ric-openric-org.sh` (`--undo` reverses it). `docs/plans/2026-12-07-move-to-ric-openric-org.md` has the steps.
 
 ### One-shot apply
 
 ```bash
-sudo cp /usr/share/nginx/OpenRiC/deploy/ric.theahg.co.za.conf /etc/nginx/sites-available/
+sudo cp /usr/share/nginx/OpenRiC/deploy/ric.openric.org.conf /etc/nginx/sites-available/
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
@@ -78,7 +78,7 @@ The new vhost:
 ### Verify
 
 ```bash
-curl -sI https://ric.theahg.co.za/api/ric/v1/health
+curl -sI https://ric.openric.org/api/ric/v1/health
 # HTTP/2 200
 # content-type: application/json
 ```
@@ -139,7 +139,7 @@ php artisan ric:mint-service-key --owner=900148 --name="heratio → openric-serv
 Edit Heratio's `.env`:
 
 ```
-RIC_API_URL=https://ric.theahg.co.za/api/ric/v1
+RIC_API_URL=https://ric.openric.org/api/ric/v1
 RIC_SERVICE_API_KEY=<paste from the mint command>
 RIC_HTTP_TIMEOUT=5
 ```

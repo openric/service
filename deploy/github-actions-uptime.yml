@@ -17,7 +17,7 @@ jobs:
       - name: Probe /api/ric/v1/health
         run: |
           set -u
-          URL="https://ric.theahg.co.za/api/ric/v1/health"
+          URL="https://ric.openric.org/api/ric/v1/health"
           resp="$(curl --silent --show-error --max-time 15 --fail "$URL")"
           echo "$resp"
           echo "$resp" | grep -q '"status":"ok"'
@@ -35,6 +35,6 @@ jobs:
           from: GitHub Actions <gha@openric.org>
           body: |
             The scheduled uptime check just failed.
-            Endpoint: https://ric.theahg.co.za/api/ric/v1/health
+            Endpoint: https://ric.openric.org/api/ric/v1/health
             Run: ${{ github.run_id }}
             See the workflow run for details.

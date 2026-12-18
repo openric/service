@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-shot broken-link crawler for ric.theahg.co.za + openric.org.
+"""One-shot broken-link crawler for ric.openric.org + openric.org.
 
 Crawls each site's internal pages, extracts every <a href>, tests each unique
 URL (HEAD, fall back to GET on 405/403), prints a report. Stdlib only.
@@ -22,8 +22,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urldefrag, urlparse
 from urllib.request import Request, urlopen
 
-SEEDS = ["https://ric.theahg.co.za/", "https://openric.org/"]
-INTERNAL_HOSTS = {"ric.theahg.co.za", "openric.org"}
+SEEDS = ["https://ric.openric.org/", "https://openric.org/"]
+INTERNAL_HOSTS = {"ric.openric.org", "openric.org"}
 TIMEOUT = 15
 UA = "OpenRiC-LinkCrawler/1.0 (+mailto:johan@theahg.co.za)"
 MAX_WORKERS = 16

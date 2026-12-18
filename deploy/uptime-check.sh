@@ -15,7 +15,7 @@
 #   */5 * * * * MAILTO=johan@theahg.co.za /usr/local/sbin/openric-uptime-check
 #
 # Override the endpoint via env:
-#   URL=https://ric.theahg.co.za/api/ric/v1/health /usr/local/sbin/openric-uptime-check
+#   URL=https://ric.openric.org/api/ric/v1/health /usr/local/sbin/openric-uptime-check
 #
 # Exit codes:
 #   0 — healthy
@@ -24,7 +24,7 @@
 
 set -u
 
-URL="${URL:-https://ric.theahg.co.za/api/ric/v1/health}"
+URL="${URL:-https://ric.openric.org/api/ric/v1/health}"
 TIMEOUT="${TIMEOUT:-10}"
 EXPECT_STATUS="${EXPECT_STATUS:-ok}"
 STATE_FILE="${STATE_FILE:-/var/lib/openric-uptime-check.state}"

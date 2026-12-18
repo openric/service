@@ -9,10 +9,10 @@
 # says why, when the service is unreachable, /health is not ok, a scheduled
 # command is stale or has never succeeded, or the public SPARQL graph is stale.
 #
-# Usage: BASE=https://ric.theahg.co.za/api/ric/v1 bin/check-freshness
+# Usage: BASE=https://ric.openric.org/api/ric/v1 bin/check-freshness
 # Exit 0 when current, 1 when stale or failing.
 set -uo pipefail
-BASE="${BASE:-https://ric.theahg.co.za/api/ric/v1}"
+BASE="${BASE:-https://ric.openric.org/api/ric/v1}"
 problems=()
 
 health=$(curl -sf --retry 3 --max-time 20 -H 'Accept: application/json' "$BASE/health") || problems+=("GET /health did not answer")

@@ -7,7 +7,7 @@
 
 Standalone Laravel implementation of the OpenRiC reference API (RiC-O / SPARQL / SHACL endpoints). Decoupled from Heratio per the separation plan - graph + SPARQL + SHACL engine lives here; `ric_*` tables stay in Heratio.
 
-Public reference site: ric.theahg.co.za.
+Public reference site: ric.openric.org (ric.theahg.co.za redirects there since 17 December 2026).
 
 ## Rules
 

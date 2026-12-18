@@ -7,7 +7,7 @@ set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 pools=/etc/php/8.3/fpm/pool.d
-sites=(/etc/nginx/sites-enabled/ric.theahg.co.za.conf /etc/nginx/sites-enabled/workspace.openric.org.conf)
+sites=(/etc/nginx/sites-enabled/ric.openric.org.conf/etc/nginx/sites-enabled/workspace.openric.org.conf)
 socks=(/run/php-fpm.openric-service.sock /run/php-fpm.openric-workspace.sock)
 stamp=$(date +%Y%m%d%H%M%S)
 # Backups outside sites-enabled, which nginx loads in full.
@@ -45,7 +45,7 @@ nginx -t
 systemctl reload nginx
 sleep 2
 
-curl -sf --max-time 10 https://ric.theahg.co.za/api/ric/v1/health | grep -q '"status":"ok"'
+curl -sf --max-time 10 https://ric.openric.org/api/ric/v1/health | grep -q '"status":"ok"'
 curl -sf --max-time 10 -o /dev/null https://workspace.openric.org/discover
 trap - ERR
 echo "Done: the service and the Workspace run on their own PHP pools. The old site files are in $backup."
