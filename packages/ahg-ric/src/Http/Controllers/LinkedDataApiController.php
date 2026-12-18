@@ -867,12 +867,17 @@ class LinkedDataApiController extends Controller
         $byId    = ['place', 'activity', 'instantiation', 'rule', 'function'];
         $parsed = [];
         $slugIds = [];
+        // The builders write <base>/<instance>/<type>/<id>. The base may carry a path (https://w3id.org/openric since
+        // 17 December 2026), so it is matched as the IRI base itself, not as a bare host: a host-only pattern left
+        // every node, the root included, in the builders' form.
+        $base = \AhgRic\Support\Iri::base();
         foreach ($nodes as $node) {
             $id = (string) ($node['id'] ?? '');
-            if (!preg_match('#^(https?://[^/]+)/[^/]+/([a-z]+)/(\d+)$#', $id, $m)) {
+            if (!preg_match('#^' . preg_quote($base, '#') . '/[^/]+/([a-z]+)/(\d+)$#', $id, $m)) {
                 continue;
             }
-            [, $host, $seg, $num] = $m;
+            [, $seg, $num] = $m;
+            $host = $base;
             if (in_array($seg, $records, true) || in_array($seg, $agents, true) || in_array($seg, $byId, true)) {
                 $parsed[$id] = [$host, $seg, (int) $num];
                 if (!in_array($seg, $byId, true)) {
