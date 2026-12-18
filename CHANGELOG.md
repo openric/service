@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.19.0 — 2026-12-18
+
+- A record's parent edge is rico:isOrWasIncludedIn; the service's shapes take spec v0.62.0
+- Closes #79
+- Closes #78
 ## v0.18.31 — 2026-12-17
 
 - Moved to ric.openric.org: identifiers minted under https://w3id.org/openric (RIC_BASE_URI), the old address redirecting permanently, the graph rebuilt with the new identifiers
