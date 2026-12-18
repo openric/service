@@ -39,6 +39,7 @@
     # Recommended: identifier
     sh:property [
         sh:path rico:identifier ;
+        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:datatype xsd:string ;
         sh:severity sh:Warning ;
@@ -48,6 +49,7 @@
     # Recommended: scopeAndContent
     sh:property [
         sh:path rico:scopeAndContent ;
+        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:datatype xsd:string ;
         sh:severity sh:Warning ;
@@ -56,7 +58,7 @@
     
     # Optional but structured: hierarchy
     sh:property [
-        sh:path rico:isOrWasPartOf ;
+        sh:path [ sh:alternativePath ( rico:isOrWasIncludedIn rico:isOrWasPartOf ) ] ;
         sh:class rico:RecordSet ;
         sh:severity sh:Info ;
         sh:message "Parent should be a RecordSet"
@@ -85,7 +87,7 @@
     ] ;
     
     sh:property [
-        sh:path rico:isOrWasPartOf ;
+        sh:path [ sh:alternativePath ( rico:isOrWasIncludedIn rico:isOrWasPartOf ) ] ;
         sh:minCount 1 ;
         sh:severity sh:Warning ;
         sh:message "Record should be part of a RecordSet"
@@ -229,6 +231,7 @@
     
     sh:property [
         sh:path rico:hasActivityType ;
+        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:severity sh:Info ;
         sh:message "Activity should have an activity type"
@@ -369,15 +372,15 @@
 # ============================================================================
 
 :RelationConsistencyShape a sh:NodeShape ;
-    sh:targetSubjectsOf rico:isOrWasPartOf ;
+    sh:targetSubjectsOf rico:isOrWasIncludedIn, rico:isOrWasPartOf ;
     sh:name "Hierarchy Consistency" ;
     
     # Parent should exist and be a record type
     sh:property [
-        sh:path rico:isOrWasPartOf ;
+        sh:path [ sh:alternativePath ( rico:isOrWasIncludedIn rico:isOrWasPartOf ) ] ;
         sh:class rico:RecordSet ;
         sh:severity sh:Warning ;
-        sh:message "Parent (isOrWasPartOf target) should be a RecordSet"
+        sh:message "Parent (isOrWasIncludedIn target; isOrWasPartOf is deprecated for a record's parent from spec v0.62.0) should be a RecordSet"
     ] .
 
 
@@ -391,8 +394,29 @@
             [ sh:class rico:Person ]
             [ sh:class rico:CorporateBody ]
             [ sh:class rico:Family ]
+            [ sh:class rico:Group ]
+            [ sh:class rico:Position ]
+            [ sh:class rico:Mechanism ]
+            [ sh:class rico:Agent ]
         ) ;
-        sh:message "Creator must be a Person, CorporateBody, or Family"
+        sh:message "Creator must be an agent: a Person, CorporateBody, Family, Group, Position, Mechanism, or rico:Agent when its kind is not known"
+    ] .
+
+# Spec v0.62.0 (openric/spec#79 part 2): a creator typed only rico:Agent is accepted, with an Info asking for its kind.
+:CreatorKindShape a sh:NodeShape ;
+    sh:targetSubjectsOf rico:hasCreator ;
+    sh:name "Creator kind" ;
+    sh:severity sh:Info ;
+    sh:sparql [
+        sh:message "Creator {?value} is typed only rico:Agent; record its kind (Person, CorporateBody, Family, Group, Position or Mechanism) where known" ;
+        sh:select """
+            PREFIX rico: <https://www.ica.org/standards/RiC/ontology#>
+            SELECT $this ?value WHERE {
+                $this rico:hasCreator ?value .
+                ?value a rico:Agent .
+                FILTER NOT EXISTS { ?value a ?kind . FILTER (?kind IN (rico:Person, rico:CorporateBody, rico:Family, rico:Group, rico:Position, rico:Mechanism)) }
+            }
+        """
     ] .
 
 
@@ -538,7 +562,7 @@
         sh:select """
             SELECT $this WHERE {
                 $this a rico:Record .
-                FILTER NOT EXISTS { $this rico:isOrWasPartOf ?parent }
+                FILTER NOT EXISTS { $this rico:isOrWasIncludedIn|rico:isOrWasPartOf ?parent }
             }
         """
     ] .
@@ -580,4 +604,44 @@
                 FILTER($this != ?other)
             }
         """
+    ] .
+
+# ============================================================================
+# SPEC v0.62.0 DOMAIN WARNINGS (copied from openric/spec shapes/openric.shacl.ttl)
+# ============================================================================
+
+# openric/spec#78: RiC-O 1.1 gives rico:hasDocumentaryFormType the domain Record or Record Part. On anything else, a Record
+# Set above all, it is outside the ontology. A Warning from v0.62.0; a Violation after the deprecation period.
+:DocumentaryFormTypeDomainShape a sh:NodeShape ;
+    sh:targetSubjectsOf rico:hasDocumentaryFormType ;
+    sh:name "Documentary form type domain" ;
+    sh:severity sh:Warning ;
+    sh:or ( [ sh:class rico:Record ] [ sh:class rico:RecordPart ] ) ;
+    sh:message "rico:hasDocumentaryFormType applies to a Record or Record Part (RiC-O 1.1 domain), not to this node" .
+
+# The three forms deprecated in v0.61.0 (docs: the RiC-AG disposition table, D-1 to D-3). Servers still send them beside
+# the new forms under v0.62.0; they are removed in v0.63.0, when these Warnings become Violations.
+:ConditionsOfAccessDomainShape a sh:NodeShape ;
+    sh:targetSubjectsOf rico:conditionsOfAccess ;
+    sh:name "Conditions of access domain (deprecated form)" ;
+    sh:severity sh:Warning ;
+    sh:or ( [ sh:class rico:Record ] [ sh:class rico:RecordSet ] [ sh:class rico:RecordPart ] [ sh:class rico:RecordResource ] [ sh:class rico:Instantiation ] ) ;
+    sh:message "rico:conditionsOfAccess applies to a Record Resource or Instantiation; on a repository use rico:isOrWasRegulatedBy a rico:Rule of type access-rule. Deprecated in v0.61.0, removed in v0.63.0" .
+
+:ClassificationDomainShape a sh:NodeShape ;
+    sh:targetSubjectsOf rico:classification ;
+    sh:name "Classification domain (deprecated form)" ;
+    sh:severity sh:Warning ;
+    sh:or ( [ sh:class rico:Record ] [ sh:class rico:RecordSet ] [ sh:class rico:RecordPart ] [ sh:class rico:RecordResource ] ) ;
+    sh:message "rico:classification applies to a Record Resource; on a function use rico:hasActivityType a rico:ActivityType. Deprecated in v0.61.0, removed in v0.63.0" .
+
+:AuthorizingMandateTextShape a sh:NodeShape ;
+    sh:targetSubjectsOf rico:authorizingMandate ;
+    sh:name "Authorizing mandate as text (deprecated form)" ;
+    sh:severity sh:Warning ;
+    sh:property [
+        sh:path rico:authorizingMandate ;
+        sh:nodeKind sh:Literal ;
+        sh:severity sh:Warning ;
+        sh:message "rico:authorizingMandate is text; link a rico:Mandate by rico:authorizedBy. A node here is deprecated in v0.61.0, removed in v0.63.0"
     ] .
