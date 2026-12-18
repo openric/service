@@ -245,12 +245,12 @@ PREFIX rico: <https://www.ica.org/standards/RiC/ontology#>
 SELECT ?parent ?child ?hierarchyType
 WHERE {
     {
-        <{$uri}> rico:isOrWasPartOf ?parent .
+        { <{$uri}> rico:isOrWasIncludedIn ?parent } UNION { <{$uri}> rico:isOrWasPartOf ?parent }
         BIND(rico:isOrWasPartOf AS ?hierarchyType)
     }
     UNION
     {
-        ?child rico:isOrWasPartOf <{$uri}> .
+        { ?child rico:isOrWasIncludedIn <{$uri}> } UNION { ?child rico:isOrWasPartOf <{$uri}> }
         BIND(?child AS ?child)
         BIND(rico:includesOrIncluded AS ?hierarchyType)
     }
