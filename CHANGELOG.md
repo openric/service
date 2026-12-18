@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.19.2 — 2026-12-18
+
+- Conformance: verified against spec v0.62.0 (the read-only probe of 18 December passed every declared profile), so the service declares it
 ## v0.19.1 — 2026-12-18
 
 - Graph root and nodes carry their API @id under the w3id.org base (invariant 7)
