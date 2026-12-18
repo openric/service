@@ -1,6 +1,6 @@
 # OpenRiC: work held until the feature freeze is lifted
 
-The freeze was lifted for OpenRiC on 18 December 2026 and is not coming back. Item 2 is half done: spec v0.62.0 carries the Warnings, and v0.63.0, the next minor release, removes the three forms.
+The freeze was lifted for OpenRiC on 18 December 2026 and is not coming back.
 
 Dr Johan Pieterse, 29 November 2026. The freeze on Heratio, PSIS and OpenRiC (23 November 2026) allows only defect, security, hardening, conformance and alignment releases. This is the single list of OpenRiC work waiting for it to lift. Each item says where its detail lives. Nothing here is approved for release until Dr Pieterse lifts the freeze and says which comes first.
 
@@ -9,7 +9,7 @@ Dr Johan Pieterse, 29 November 2026. The freeze on Heratio, PSIS and OpenRiC (23
 | # | Work | Decided | Detail |
 |---|---|---|---|
 | 1 | **Persistent identifiers under w3id.org.** New data identifiers minted under `https://w3id.org/openric/`, so they survive a move of the reference service; every `ric.theahg.co.za` identifier already published keeps resolving, by redirect and `owl:sameAs`. Registered: perma-id/w3id.org PR 7531 merged 17 Dec 2026; `https://w3id.org/openric/` redirects to openric.org and `https://w3id.org/openric/{path}` to the reference service (303, path kept), checked live. Still needs: a rule for which identifiers move, the serializer and graph rebuild changes, a migration note in the spec. | 29 Nov 2026: w3id.org chosen | Prompted by ArCo (Carriero et al., ISWC 2019), whose data identifiers live under w3id.org |
-| 2 | **Remove the three deprecated forms.** v0.62.0 warns, v0.63.0 removes `rico:conditionsOfAccess` on a repository, `rico:classification` on a function and the Mandate node on `rico:authorizingMandate`. | 24 Nov 2026 | [2026-11-24-remove-deprecated-forms.md](2026-11-24-remove-deprecated-forms.md) |
+| 2 | **Remove the three deprecated forms.** v0.62.0 warns, v0.63.0 removes `rico:conditionsOfAccess` on a repository, `rico:classification` on a function and the Mandate node on `rico:authorizingMandate`. | **Done.** Spec v0.63.0, service v0.19.3, Workspace 1.3.1 (18 Dec 2026) | [2026-11-24-remove-deprecated-forms.md](2026-11-24-remove-deprecated-forms.md) |
 | 3 | **openric/spec#79 part 2.** A plain `rico:Agent` accepted as a creator, a CreatorKindShape Info, mapping row 3.2.1 reworded. | **Done.** Released in spec v0.62.0 (18 Dec 2026) | Spec branch `creator-kind-79` |
 | 4 | **Record parent by `rico:isOrWasPartOf`: deprecate it.** The service's graph edges and the subgraph fixtures move to `rico:isOrWasIncludedIn`; from v0.18.16 every record already writes `rico:isOrWasIncludedIn` and `rico:isDirectlyIncludedIn`. | **Done.** Spec v0.62.0 deprecates it; service v0.19.0 writes `rico:isOrWasIncludedIn` (18 Dec 2026) | Goes with item 2 |
 

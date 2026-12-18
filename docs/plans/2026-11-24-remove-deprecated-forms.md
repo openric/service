@@ -1,6 +1,6 @@
 # Removing the forms deprecated in spec v0.61.0
 
-Status: planned, 24 November 2026. Approved by Dr Johan Pieterse to be implemented after the feature freeze is lifted. Nothing here is released before then.
+Status: done, 18 December 2026 (spec v0.63.0; service v0.19.3, declaring it from v0.19.4; Workspace 1.3.1). Planned 24 November 2026. Approved by Dr Johan Pieterse to be implemented after the feature freeze is lifted. Nothing here is released before then.
 
 ## What is deprecated
 
