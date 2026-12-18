@@ -25,9 +25,9 @@
     ])
     <p class="small text-muted mt-3">
       Try other seeds:
-      <a href="?uri={{ urlencode('https://ric.theahg.co.za/informationobject/egyptian-boat') }}">egyptian-boat</a> ·
-      <a href="?uri={{ urlencode('https://ric.theahg.co.za/informationobject/cat-in-arms') }}">cat-in-arms</a> ·
-      <a href="?uri={{ urlencode('https://ric.theahg.co.za/informationobject/mobrey-family-archive') }}">mobrey-family-archive</a>
+      <a href="?uri={{ urlencode('https://ric.openric.org/informationobject/egyptian-boat') }}">egyptian-boat</a> ·
+      <a href="?uri={{ urlencode('https://ric.openric.org/informationobject/cat-in-arms') }}">cat-in-arms</a> ·
+      <a href="?uri={{ urlencode('https://ric.openric.org/informationobject/mobrey-family-archive') }}">mobrey-family-archive</a>
     </p>
   </div>
 </body>

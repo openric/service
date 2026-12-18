@@ -384,7 +384,7 @@ class OpenApiSpec
                     'enum' => ['Identify', 'ListMetadataFormats', 'ListSets', 'ListIdentifiers', 'ListRecords', 'GetRecord']]],
              ['name' => 'metadataPrefix', 'in' => 'query',
                 'schema' => ['type' => 'string', 'enum' => ['oai_dc', 'rico_ld']]],
-             ['name' => 'identifier', 'in' => 'query', 'schema' => ['type' => 'string', 'example' => 'oai:ric.theahg.co.za:1']],
+             ['name' => 'identifier', 'in' => 'query', 'schema' => ['type' => 'string', 'example' => 'oai:ric.openric.org:1']],
              ['name' => 'set', 'in' => 'query', 'schema' => ['type' => 'string', 'example' => 'fonds:1']],
              ['name' => 'from', 'in' => 'query', 'schema' => ['type' => 'string', 'format' => 'date-time']],
              ['name' => 'until', 'in' => 'query', 'schema' => ['type' => 'string', 'format' => 'date-time']],

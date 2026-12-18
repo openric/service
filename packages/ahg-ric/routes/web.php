@@ -24,7 +24,7 @@ Route::prefix('ric-api')->middleware(['web', \AhgRic\Http\Middleware\HideUnpubli
     // so it can never leak into production.
     Route::get('/dev/widget', function (\Illuminate\Http\Request $r) {
         abort_unless(config('app.debug'), 404);
-        $uri = $r->query('uri', 'https://ric.theahg.co.za/informationobject/egyptian-boat');
+        $uri = $r->query('uri', 'https://ric.openric.org/informationobject/egyptian-boat');
         abort_unless(filter_var($uri, FILTER_VALIDATE_URL), 400);
         return view('ahg-ric::_dev-widget', ['resourceUri' => $uri]);
     })->name('ric.dev-widget');
