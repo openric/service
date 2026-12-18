@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.19.1 — 2026-12-18
+
+- Graph root and nodes carry their API @id under the w3id.org base (invariant 7)
 ## v0.19.0 — 2026-12-18
 
 - A record's parent edge is rico:isOrWasIncludedIn; the service's shapes take spec v0.62.0
