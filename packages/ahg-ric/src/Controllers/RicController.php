@@ -1906,11 +1906,13 @@ SPARQL;
                         'type'  => 'RecordSet',
                     ];
                 }
+                // A record's parent is rico:isOrWasIncludedIn, as the mapping gives it; rico:isOrWasPartOf is for places
+                // (openric/spec#79, deprecated for a record's parent in spec v0.62.0).
                 $edges[] = [
                     'source' => $recordUri,
                     'target' => $parentUri,
-                    'predicate' => 'rico:isOrWasPartOf',
-                    'label' => 'part of',
+                    'predicate' => 'rico:isOrWasIncludedIn',
+                    'label' => 'included in',
                 ];
             }
         }
