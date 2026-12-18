@@ -53,7 +53,9 @@ mkdir -p "$OUT"
 echo "Backing up to $OUT"
 
 mysqldump --defaults-extra-file="$MYCNF" --single-transaction --routines --triggers --no-tablespaces "$DB" | gzip > "$OUT/database.sql.gz"
-echo "  database   $(du -h "$OUT/database.sql.gz" | cut -f1) ($DB)"
+# The size in bytes, not du's blocks: on the NAS du gives 512 for any file.
+size() { numfmt --to=iec "$(stat -c %s "$1")"; }
+echo "  database   $(size "$OUT/database.sql.gz") ($DB)"
 TABLES="$(mysql --defaults-extra-file="$MYCNF" -N -e "SELECT count(*) FROM information_schema.tables WHERE table_schema='$DB'")"
 MIGRATIONS="$(mysql --defaults-extra-file="$MYCNF" -N "$DB" -e 'SELECT count(*) FROM migrations')"
 
@@ -62,7 +64,7 @@ for part in uploads thumbnails private public openric-graph; do
     [ -d "$DIR/storage/app/$part" ] && PARTS+=("$part")
 done
 tar -C "$DIR/storage/app" -cf "$OUT/files.tar" "${PARTS[@]}"
-echo "  files      $(du -h "$OUT/files.tar" | cut -f1) (${PARTS[*]})"
+echo "  files      $(size "$OUT/files.tar") (${PARTS[*]})"
 cp "$DIR/.env" "$OUT/env"
 
 cat > "$OUT/manifest.json" <<JSON
