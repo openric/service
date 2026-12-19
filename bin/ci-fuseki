@@ -7,7 +7,7 @@
 #   bin/ci-fuseki DATASET PASSWORD     (needs Java 21; listens on 127.0.0.1:3030; leaves the server running)
 #
 # Live runs the same version since 8 December 2026 (OpenRiC docs/ops/fuseki). There is no public 6.3.0 image to use as a
-# CI service, hence this script; the openric/workspace CI carries the same one.
+# CI service, hence this script; the openric/relaric CI carries the same one.
 # Copyright (C) 2026 Johan Pieterse / Plain Sailing Information Systems
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # =============================================================================
