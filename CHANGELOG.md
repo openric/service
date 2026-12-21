@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.19.5 — 2026-12-21
+
+- Security: graph labels show as plain text
 ## v0.19.4 — 2026-12-18
 
 - Conformance: verified against spec v0.63.0 (the read-only probe of 18 December passed every declared profile), so the service declares it
