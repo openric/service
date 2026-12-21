@@ -86,6 +86,17 @@ All three findings are confirmed; nothing is changed or released yet.
 
 The term list they asked for is `audit/ric-o-1.1-audit.md` in openric/spec; where it differs from `spec/mapping.md`, the mapping wins. Changing the 70 names alters what readers of Heratio's API receive, so it waits for a decision there.
 
+### 3e. Released in Heratio v1.178.3, 21 December 2026
+
+Reported by the Heratio session: 3a, 3b and 3c are released (commit dfeed4c5c) and live on heratio.org. OpenRiC has not checked it separately.
+
+- **Their check:** heratio.org against the v0.63.0 shapes. 24 records and 12 agents sampled gave no Violation; 3 of 4 repositories passed, and the fourth has no name in the data, which Heratio will correct.
+- **3b** was seen live: creators go out as `rico:CorporateBody` where the type is known.
+- **3a and 3c** rest on a test and on dev, because no sampled repository had access text and no sampled agent had a mandate.
+- **Test:** `test_agents_repositories_and_files_use_the_current_forms` in `packages/ahg-ric/tests/Feature/RicShaclConformanceTest.php`. **Help:** a table of old and new names in `docs/help/shacl-validation-howto.md`.
+
+Still open there: the roughly 70 older names. OpenRiC's guidance, given the same day: send only the RiC-O 1.1 names and publish the table as a migration note, go on reading the old ones on import, keep `openricx:Function` with `rico:hasActivityType` for functions, and run `conformance/probe.sh` from openric/spec with the profiles Heratio declares.
+
 ## What comes back to OpenRiC
 
 For each of 1a, 1b and 1c: confirmed and fixed (the commit, the tests and any help change), or refuted (the evidence). For section 2: an answer per form from each of heratio-dev and archive. OpenRiC records the answers in the drift log and in the removal plan's "Before v0.63.0" section.
