@@ -53,6 +53,28 @@ Spec v0.61.0 deprecated three forms, which are removed in v0.63.0 after the free
 
 **My own search was incomplete.** A search of all of heratio-dev's packages for readers of these forms timed out. So "no reader found" isn't established, and that's the question.
 
+## 3. Update of 21 December 2026: the old forms are gone from the specification
+
+Spec v0.63.0 (18 December 2026) removed the three forms. A server that still sends one now fails with a Violation, where v0.62.0 only warned. Read again on heratio-dev at `3b1a07efc` (v1.178.1); line numbers are in the serializer named in section 1. This is from reading the code, not from a running site.
+
+### 3a. `rico:conditionsOfAccess` on a repository (still sent)
+
+- **Where:** line 522. Line 200, on a record, is correct and stays.
+- **What fails:** `:ConditionsOfAccessDomainShape` in `shapes/openric.shacl.ttl` (v0.63.0, line 574), severity Violation: "rico:conditionsOfAccess applies to a Record Resource or Instantiation".
+- **The form to send:** `rico:isOrWasRegulatedBy` a `rico:Rule` of type access-rule, with the text in `rico:generalDescription`. OpenRiC's own `serializeRepository` is the example.
+
+### 3b. A creator's class is never found (still present)
+
+- **Where:** `getCreatorsForRecord`, line 1052. It looks up `$actor->entity_type_id`, a number, in `$actorTypeToRic` (line 72), whose keys are names such as "corporate body". Nothing matches, so every creator goes out as a bare `rico:Agent`.
+- **The agent's own page is not affected:** line 344 looks up the type's name.
+- **The OpenRiC fix (service v0.18.27):** `agentReference()` gives the class (Person, CorporateBody or Family) and the slug address, and is used for creators, participants and function agents alike.
+
+### 3c. `rico:hasMandate` on an agent (still sent)
+
+Line 394. The property is not in RiC-O 1.1. The question of 26 November stands: will it move to `rico:authorizedBy`?
+
+**Done when:** a repository and a record with a creator from heratio-dev pass the v0.63.0 shapes. heratio-dev owns the change and its release.
+
 ## What comes back to OpenRiC
 
 For each of 1a, 1b and 1c: confirmed and fixed (the commit, the tests and any help change), or refuted (the evidence). For section 2: an answer per form from each of heratio-dev and archive. OpenRiC records the answers in the drift log and in the removal plan's "Before v0.63.0" section.

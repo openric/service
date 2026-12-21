@@ -1,6 +1,8 @@
 # ICA RiC resource list: refresh of entries #44 and #57
 
-Drafted 16 December 2026 for Dr Johan Pieterse's approval. Nothing is submitted until he says so. Submission is through the list's own edit form (https://ica-egad.github.io/RiC-ResourceList/), which opens a pull request on `master-document/resource_list.csv`.
+Redrafted 21 December 2026 for Dr Johan Pieterse's approval. Nothing is submitted until he says so. Submission is through the list's own edit form (https://ica-egad.github.io/RiC-ResourceList/), which opens a pull request on `master-document/resource_list.csv`.
+
+The draft of 16 December is not to be sent. Its values (specification v0.61.13, Workspace version 1.0.2) are already in the list, as read on 21 December, and are out of date again.
 
 Only the fields below change; everything else in both rows stays as it is.
 
@@ -8,22 +10,52 @@ Only the fields below change; everything else in both rows stays as it is.
 
 **publication_date**
 
-- Now: `2026-11 [version 0.61.9] | 2026-03`
-- New: `2026-12 [version 0.61.13] | 2026-03`
+- Now: `2026-12 [version 0.61.13] | 2026-03`
+- New: `2026-12 [version 0.63.0] | 2026-03`
+
+**links** (one address: the reference API moved on 17 December)
+
+- Now: `[Reference API](https://ric.theahg.co.za/api/ric/v1/)`
+- New: `[Reference API](https://ric.openric.org/api/ric/v1/)`
 
 **prospects**
 
-- Now: Proof of concept. Specification v0.61.9, before 1.0, following RiC-CM 1.0.1 and RiC-O 1.1. One reference implementation, which runs the conformance probe against itself every day and publishes the results. A second, independently built implementation is the condition for v1.0.
-- New: Proof of concept. Specification v0.61.13, before 1.0, following RiC-CM 1.0.1 and RiC-O 1.1. One reference implementation, which runs the conformance probe against itself every day and publishes the results. A second, independently built implementation is the condition for v1.0.
+- Now: "Specification v0.61.13, before 1.0, ..."
+- New: "Specification v0.63.0, before 1.0, ..." (the rest of the text is unchanged)
 
 ## #57 OpenRiC Workspace
 
+**title**
+
+- Now: OpenRiC Workspace
+- New: RelaRiC (formerly OpenRiC Workspace)
+
+**description** (the first words only)
+
+- Now: "OpenRiC Workspace is an archival management application ..."
+- New: "RelaRiC is an archival management application ..."
+
+**links**
+
+- Now: `https://workspace.openric.org/discover | https://openric.org/application/ | https://github.com/openric/workspace`
+- New: `https://www.relaric.com | https://demo.relaric.com/discover | https://openric.org/application/ | https://github.com/openric/relaric`
+
 **prospects**
 
-- Now: In development since 19 October 2026; release v0.0.171 on 27 November 2026. V0.1, the first release meant for archivists, has not been reached yet. AGPL-3.0
-- New: In development since 19 October 2026; version 1.0.2 released on 15 December 2026. AGPL-3.0
+- Now: In development since 19 October 2026; version 1.0.2 released on 15 December 2026. AGPL-3.0
+- New: In development since 19 October 2026; version 1.7.0 released on 21 December 2026. AGPL-3.0
 
-## Checks before submitting
+## Where each value comes from
 
-- Spec version: the current tag on openric/spec is v0.61.13 (released 4 December 2026).
-- Workspace version: confirm the live version at workspace.openric.org before submitting, in case a later release has gone out.
+| Value | Source |
+|---|---|
+| Specification v0.63.0 | the tag on openric/spec, 18 December 2026 |
+| Reference API address | the health answer of ric.openric.org, read 21 December 2026; the old address answers 301 to it |
+| RelaRiC 1.7.0 | the tag on openric/relaric, and the version demo.relaric.com gives of itself, 21 December 2026 |
+| Present rows | `resource_list.csv` on the list's main branch, read 21 December 2026 |
+
+: The source of each value
+
+## Check on the day
+
+If a later version of RelaRiC is live when this goes, use its number and date.
