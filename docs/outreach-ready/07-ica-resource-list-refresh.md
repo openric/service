@@ -4,6 +4,8 @@ Redrafted 21 December 2026 for Dr Johan Pieterse's approval. Nothing is submitte
 
 The draft of 16 December is not to be sent. Its values (specification v0.61.13, Workspace version 1.0.2) are already in the list, as read on 21 December, and are out of date again.
 
+**Position on 21 December 2026.** Both rows had already been submitted through the form on 20 December and wait for EGAD: ICA-EGAD/RiC-ResourceList#78 (OpenRiC, with every change below) and #79 (RelaRiC). No second submission was made, because it would conflict with them. A comment on #79 gives version 1.7.0 and its date. In #79 the title is "RelaRiC - OpenRiC application" and the links carry labels; those stand. The rest of this page is the draft as it was written.
+
 Only the fields below change; everything else in both rows stays as it is.
 
 ## #44 OpenRiC
