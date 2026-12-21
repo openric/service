@@ -294,10 +294,10 @@ class Explorer {
       this.container3d.style.display = 'block';
       this.state.instance = ForceGraph3D()(this.container3d)
         .backgroundColor('#1a1a2e')
-        .nodeLabel(n => `${n.type}: ${n.label}`)
+        .nodeLabel(n => escapeHtml(`${n.type}: ${n.label}`))
         .nodeColor(n => n.color)
         .nodeVal(n => n.val)
-        .linkLabel(l => l.label)
+        .linkLabel(l => escapeHtml(l.label || ''))
         .linkDirectionalArrowLength(3)
         .linkDirectionalArrowRelPos(1)
         .onNodeClick(n => this.expand(n.id))
@@ -306,7 +306,7 @@ class Explorer {
       this.container2d.style.display = 'block';
       this.state.instance = ForceGraph()(this.container2d)
         .backgroundColor('#1a1a2e')
-        .nodeLabel(n => `${n.type}: ${n.label}`)
+        .nodeLabel(n => escapeHtml(`${n.type}: ${n.label}`))
         .nodeColor(n => n.color)
         .nodeVal(n => n.val)
         .linkColor(() => '#6b7280')
@@ -350,7 +350,7 @@ class Explorer {
       this.state.fsInstance = ForceGraph3D()(this.containerFs)
         .backgroundColor('#1a1a2e')
         .nodeColor(n => n.color)
-        .nodeLabel(n => `${n.type}: ${n.label}`)
+        .nodeLabel(n => escapeHtml(`${n.type}: ${n.label}`))
         .linkDirectionalArrowLength(3)
         .linkDirectionalArrowRelPos(1)
         .graphData(data);
@@ -358,7 +358,7 @@ class Explorer {
       this.state.fsInstance = ForceGraph()(this.containerFs)
         .backgroundColor('#1a1a2e')
         .nodeColor(n => n.color)
-        .nodeLabel(n => `${n.type}: ${n.label}`)
+        .nodeLabel(n => escapeHtml(`${n.type}: ${n.label}`))
         .linkColor(() => '#6b7280')
         .linkDirectionalArrowLength(4)
         .linkDirectionalArrowRelPos(1)
@@ -386,9 +386,9 @@ class Explorer {
     this.containerFs.innerHTML = '';
     const data = this.graphData();
     if (view === '3d') {
-      this.state.fsInstance = ForceGraph3D()(this.containerFs).backgroundColor('#1a1a2e').nodeColor(n => n.color).nodeLabel(n => `${n.type}: ${n.label}`).graphData(data);
+      this.state.fsInstance = ForceGraph3D()(this.containerFs).backgroundColor('#1a1a2e').nodeColor(n => n.color).nodeLabel(n => escapeHtml(`${n.type}: ${n.label}`)).graphData(data);
     } else {
-      this.state.fsInstance = ForceGraph()(this.containerFs).backgroundColor('#1a1a2e').nodeColor(n => n.color).nodeLabel(n => `${n.type}: ${n.label}`).linkColor(() => '#6b7280').graphData(data);
+      this.state.fsInstance = ForceGraph()(this.containerFs).backgroundColor('#1a1a2e').nodeColor(n => n.color).nodeLabel(n => escapeHtml(`${n.type}: ${n.label}`)).linkColor(() => '#6b7280').graphData(data);
     }
     document.querySelectorAll('.ric-fs-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   }

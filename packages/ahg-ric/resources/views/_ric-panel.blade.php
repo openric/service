@@ -122,7 +122,7 @@
       })
       .catch(function(err) {
         document.getElementById('ric-loading').style.display = 'none';
-        document.getElementById('ric-placeholder').innerHTML = '<div class="text-center text-danger"><p>Error: ' + err.message + '</p></div>';
+        document.getElementById('ric-placeholder').textContent = 'Error: ' + err.message;
         document.getElementById('ric-placeholder').style.display = 'flex';
         document.getElementById('ric-load-btn').disabled = false;
       });
@@ -225,7 +225,7 @@
         .graphData({ nodes: nodes, links: links })
         .nodeColor('color')
         .nodeVal('val')
-        .nodeLabel('name')
+        .nodeLabel(function(n) { var d = document.createElement('div'); d.textContent = n.name; return d.innerHTML; })
         .nodeThreeObject(function(node) {
           var sprite = new SpriteText(node.name.length > 15 ? node.name.substring(0,15) + '...' : node.name);
           sprite.color = '#ffffff';
