@@ -75,6 +75,17 @@ Line 394. The property is not in RiC-O 1.1. The question of 26 November stands: 
 
 **Done when:** a repository and a record with a creator from heratio-dev pass the v0.63.0 shapes. heratio-dev owns the change and its release.
 
+### 3d. Heratio's answer, 21 December 2026
+
+All three findings are confirmed; nothing is changed or released yet.
+
+- **3a:** by reading the code only, because no repository on dev has access text.
+- **3b:** on dev's API. The agents of a function have the same fault.
+- **3c:** on dev's API. The plan is `rico:authorizedBy` with a `rico:Mandate` node.
+- **Also found by them with the v0.63.0 shapes:** instantiations without a title or any type, carrier or MIME property, and an agent's place without a name. By comparing text, about 70 `rico:` names in the serializer are not in RiC-O 1.1.
+
+The term list they asked for is `audit/ric-o-1.1-audit.md` in openric/spec; where it differs from `spec/mapping.md`, the mapping wins. Changing the 70 names alters what readers of Heratio's API receive, so it waits for a decision there.
+
 ## What comes back to OpenRiC
 
 For each of 1a, 1b and 1c: confirmed and fixed (the commit, the tests and any help change), or refuted (the evidence). For section 2: an answer per form from each of heratio-dev and archive. OpenRiC records the answers in the drift log and in the removal plan's "Before v0.63.0" section.
