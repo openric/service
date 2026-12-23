@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.19.6 — 2026-12-23
+
+- Security: league/commonmark 2.11.1 (GHSA-3jp3-hwvj-8g9p)
 ## v0.19.5 — 2026-12-21
 
 - Security: graph labels show as plain text
