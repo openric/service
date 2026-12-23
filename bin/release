@@ -22,6 +22,14 @@
 #===============================================================================
 set -euo pipefail
 
+# The web server reads this tree through its group, so nothing written here may
+# be owner-only. On 23 Dec 2026 a shell with umask 077 merged v0.19.7, left
+# packages/ahg-ric/routes/api.php at mode 600 and the live service answered 500
+# for eight minutes. Own files the group cannot read are made group-readable.
+umask 0002
+find . \( -path ./vendor -o -path ./node_modules -o -path ./storage -o -path ./.git \) -prune \
+    -o -type f -user "$(id -u)" ! -perm -g=r -print -exec chmod g+r {} + || true
+
 # --- args -------------------------------------------------------------------
 TYPE="${1:-}"
 MSG="${2:-}"
