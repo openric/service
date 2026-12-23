@@ -4,6 +4,13 @@
   then copy it there. Release numbers come from live badges, so they need no editing.
 -->
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/openric/service/main/docs/img/openric-logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/openric/service/main/docs/img/openric-logo.svg" alt="OpenRiC, Records in Contexts" width="420">
+  </picture>
+</p>
+
 # OpenRiC
 
 **Records in Contexts, open: a specification, and open-source software that implements it.**
