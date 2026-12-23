@@ -37,4 +37,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: BASE=https://ric.openric.org/api/ric/v1 bin/check-freshness
+      - run: BASE=https://ric.openric.org/api/ric/v1 EXPECT_VERSION=$(jq -r .version version.json) bin/check-freshness

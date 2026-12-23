@@ -6,7 +6,8 @@
 #
 # bin/check-freshness must pass a current service and fail, naming the cause,
 # on a stale command, a command that never succeeded, an empty schedule (the
-# v0.18.13 fault), a stale graph and an unreachable service.
+# v0.18.13 fault), a stale graph, a version other than the released one and an
+# unreachable service.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 work=$(mktemp -d); pid=
@@ -40,6 +41,12 @@ case_ 1 'openric:daily-digest is stale (last success: never)' "{\"status\":\"ok\
 case_ 1 'lists no scheduled commands' '{"status":"ok","scheduled":[]}' "$fresh_desc"
 case_ 1 'SPARQL graph is stale' "{\"status\":\"ok\",\"scheduled\":{\"openric:rebuild-graph\":$ok}}" '{"sparql_graph":{"stale":true,"built_at":"2026-10-26","checked_at":"2026-10-26"}}'
 case_ 1 'status is degraded' "{\"status\":\"degraded\",\"scheduled\":{\"openric:rebuild-graph\":$ok}}" "$fresh_desc"
+printf '%s' "{\"status\":\"ok\",\"version\":\"0.19.4\",\"scheduled\":{\"openric:rebuild-graph\":$ok}}" >"$work/health.json"
+for want in '0 at version 0.19.4' '1 runs version 0.19.4, not the released 0.19.5'; do
+  rc=0; out=$(EXPECT_VERSION=$([[ $want == 0* ]] && echo 0.19.4 || echo 0.19.5) BASE="$B" "$root/bin/check-freshness" 2>&1) || rc=$?
+  [[ $rc -eq ${want%% *} ]] && grep -q "${want#* }" <<<"$out" || { echo "FAIL (want exit ${want%% *} and '${want#* }'):"; echo "$out"; exit 1; }
+  echo "ok: exit $rc, ${want#* }"
+done
 kill $pid; wait $pid 2>/dev/null || true; pid=
 rc=0; out=$(BASE="$B" "$root/bin/check-freshness" 2>&1) || rc=$?
 [[ $rc -eq 1 ]] && grep -q 'did not answer' <<<"$out" || { echo "FAIL: unreachable service"; echo "$out"; exit 1; }

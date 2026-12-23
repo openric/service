@@ -187,7 +187,7 @@ The probe is `conformance/probe.sh` in the specification repository (`/usr/share
 
 ```
 cd /usr/share/nginx/openric-spec && git log -1 --oneline       # the spec version the run checks
-BASE=https://ric.theahg.co.za/api/ric/v1 bash conformance/probe.sh --profile=export-only --json=/tmp/export-only.json
+BASE=https://ric.openric.org/api/ric/v1 bash conformance/probe.sh --profile=export-only --json=/tmp/export-only.json
 ```
 
 - It needs `python3` with `jsonschema`, `pyshacl` and `rdflib`; without them the SHACL and triple checks are skipped, not passed.
@@ -203,3 +203,5 @@ Where the results are kept:
 | `docs/status/` in this repository | A dated note for each run made by hand, with the spec version, the counts and what failed |
 
 The service's description (`GET /api/ric/v1/`) declares in `openric_conformance.spec_version` the specification version it was last verified against. It is set by hand in `packages/ahg-ric/routes/api.php` and raised only after a probe run against the newer version passes.
+
+Raise it only in the release that records the verification, and push the two together. `SpecVersionPinTest` compares the declared version with the newest "verified against spec vX.Y.Z" entry in `CHANGELOG.md`, so a raise pushed ahead of its release commit turns CI red: that is what failed runs 50331575481 and 50347437846 on 18 December 2026. `bin/release` refuses a release whose declared version has no matching verified entry, either in the changelog already or in the release's own description (for example `./bin/release patch "Conformance: verified against spec v0.64.0 ..."`).

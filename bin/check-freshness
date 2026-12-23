@@ -7,9 +7,11 @@
 # Reads the public service from outside, so a scheduler that stops cannot hide
 # it (it stopped silently from 28 September to 27 November 2026). Fails, and
 # says why, when the service is unreachable, /health is not ok, a scheduled
-# command is stale or has never succeeded, or the public SPARQL graph is stale.
+# command is stale or has never succeeded, the public SPARQL graph is stale, or
+# (with EXPECT_VERSION) the service runs another version than the one released,
+# so a release that never reached live fails a run instead of passing unseen.
 #
-# Usage: BASE=https://ric.openric.org/api/ric/v1 bin/check-freshness
+# Usage: BASE=https://ric.openric.org/api/ric/v1 [EXPECT_VERSION=0.19.5] bin/check-freshness
 # Exit 0 when current, 1 when stale or failing.
 set -uo pipefail
 BASE="${BASE:-https://ric.openric.org/api/ric/v1}"
@@ -20,6 +22,10 @@ desc=$(curl -sf --retry 3 --max-time 20 -H 'Accept: application/json' "$BASE/") 
 
 if [[ -n "${health:-}" ]]; then
   [[ $(jq -r '.status // empty' <<<"$health") == ok ]] || problems+=("/health status is $(jq -r '.status // "missing"' <<<"$health")")
+  if [[ -n "${EXPECT_VERSION:-}" ]]; then
+    served=$(jq -r '.version // "missing"' <<<"$health")
+    [[ $served == "$EXPECT_VERSION" ]] || problems+=("the service runs version $served, not the released $EXPECT_VERSION")
+  fi
   [[ $(jq -r '.scheduled | type' <<<"$health") == object ]] || problems+=("/health lists no scheduled commands")
   while IFS=$'\t' read -r name last; do
     problems+=("scheduled command $name is stale (last success: $last)")
@@ -34,4 +40,4 @@ if [[ ${#problems[@]} -gt 0 ]]; then
   printf '  - %s\n' "${problems[@]}"
   exit 1
 fi
-echo "current: $BASE (graph checked $(jq -r .sparql_graph.checked_at <<<"$desc"); $(jq -r '.scheduled | to_entries | map("\(.key) \(.value.last_success)") | join(", ")' <<<"$health"))"
+echo "current: $BASE${EXPECT_VERSION:+ at version $EXPECT_VERSION} (graph checked $(jq -r .sparql_graph.checked_at <<<"$desc"); $(jq -r '.scheduled | to_entries | map("\(.key) \(.value.last_success)") | join(", ")' <<<"$health"))"

@@ -97,6 +97,18 @@ if [[ -n "$(git status --porcelain)" ]]; then
     exit 1
 fi
 
+# The declared spec version must be the newest one the changelog says was
+# verified, counting this release's own description: SpecVersionPinTest fails
+# otherwise, as it did on 18 December 2026 when a raise went out ahead of its
+# release commit (docs/deployment/production-setup.md, section 9).
+DECLARED="$(grep -oP "'spec_version'\s*=>\s*'\K[0-9.]+" packages/ahg-ric/routes/api.php | head -n 1)"
+VERIFIED="$( { printf '%s\n' "$MSG"; cat "$CHANGELOG"; } | grep -oiP 'verified against spec v\K[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)"
+if [[ -n "$DECLARED" && "$DECLARED" != "$VERIFIED" ]]; then
+    printf "${RED}Error:${NC} the service declares spec v%s, but the newest verified entry is v%s.\n" "$DECLARED" "${VERIFIED:-none}" >&2
+    printf "Say \"verified against spec v%s\" in this release's description, or lower the declared version.\n" "$DECLARED" >&2
+    exit 1
+fi
+
 # A second run straight after a release would tag a commit with no change in it.
 HEAD_TAG="$(git tag --points-at HEAD --list 'v[0-9]*' | head -1)"
 if [[ -n "$HEAD_TAG" ]]; then

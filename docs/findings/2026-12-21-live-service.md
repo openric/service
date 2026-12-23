@@ -27,3 +27,20 @@ Runs 50331575481 and 50347437846 failed the same single test, `SpecVersionPinTes
 ## Corrected with this finding
 
 `docs/deployment/production-setup.md` said nginx closes the admin pages and the AtoM-compatible API on ric.theahg.co.za. That host only redirects since 17 December; the two sentences now name ric.openric.org.
+
+## Addendum, 23 December 2026: live serves v0.19.5
+
+Read from outside at 07:40 SAST on 23 December 2026: `GET https://ric.openric.org/api/ric/v1/health` answers `"status":"ok"`, `"version":"0.19.5"`, store ok, and all three scheduled commands fresh (`openric:rebuild-graph` 01:00 UTC, `openric:daily-digest` 04:30 UTC, `ahg:webhook-retry` 06:45 UTC). So the security fix of v0.19.5 (graph labels as plain text) is live. `version.json` in the repository says 0.19.5.
+
+The evidence since this finding:
+
+| Run | What | Result |
+|---|---|---|
+| 50840778403 | SPARQL smoke tests on the v0.19.5 commit 3138adc | passed |
+| 51059440933 | Live service freshness, 22 December 12:38 UTC | passed |
+| 51180883534 | Live service freshness, 22 December 22:00 UTC | passed |
+| 51249375239 | SPARQL smoke tests on b7a1c64, 23 December 04:42 UTC | passed |
+
+: Evidence for v0.19.5 on live, 23 December 2026
+
+Until today the freshness check did not read the served version, so a release that never reached live would have passed it. From this commit, the scheduled run passes `EXPECT_VERSION` from `version.json`, and `bin/check-freshness` fails when `/health` reports another version. Its offline test covers both outcomes.
