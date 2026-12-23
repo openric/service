@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/openric-logo-dark.svg">
+    <img src="docs/img/openric-logo.svg" alt="OpenRiC, Records in Contexts" width="420">
+  </picture>
+</p>
+
 # OpenRiC
 
 An open-source Records in Contexts (RiC-O) service. Laravel 13 backend with Apache Jena Fuseki as the RDF store.
