@@ -1,0 +1,473 @@
+{
+  "schema": "openric-probe-result/1",
+  "run_at": "2026-12-23T09:28:08Z",
+  "probe_revision": "unknown",
+  "base": "https://ric.openric.org/api/ric/v1",
+  "profiles": [],
+  "writes_attempted": false,
+  "verdict": "pass-with-skips",
+  "counts": {
+    "pass": 80,
+    "fail": 0,
+    "skip": 2
+  },
+  "service": {
+    "name": "RIC-O Linked Data API",
+    "version": "0.19.6",
+    "spec_version": "0.63.0",
+    "declared": [
+      {
+        "id": "core-discovery",
+        "version": "0.7.2",
+        "conformance": "full"
+      },
+      {
+        "id": "authority-context",
+        "version": "0.5.1",
+        "conformance": "full"
+      },
+      {
+        "id": "graph-traversal",
+        "version": "0.7.1",
+        "conformance": "full"
+      },
+      {
+        "id": "digital-object-linkage",
+        "version": "0.8.1",
+        "conformance": "full"
+      },
+      {
+        "id": "round-trip-editing",
+        "version": "0.7.0",
+        "conformance": "full"
+      },
+      {
+        "id": "export-only",
+        "version": "0.10.0",
+        "conformance": "full"
+      },
+      {
+        "id": "provenance-event",
+        "version": "0.10.1",
+        "conformance": "full"
+      },
+      {
+        "id": "sparql-access",
+        "version": "0.1.0",
+        "conformance": "full"
+      }
+    ]
+  },
+  "results": [
+    {
+      "status": "PASS",
+      "check": "GET /",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /health",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /vocabulary",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /autocomplete?q=a&limit=1",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /records",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /records/title-of-object",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /agents",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /agents/actor-3",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /repositories",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /repositories/the-archive-and-heritage-group",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "schema service-description: GET /",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "schema vocabulary: GET /vocabulary",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "schema list: GET /records",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "schema list: GET /agents",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "schema list: GET /repositories",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "schema autocomplete: GET /autocomplete?q=ab",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "schema error: GET /records/no-such-key-0",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "schema record: GET /records/{key}",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "schema agent: GET /agents/{key}",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "schema repository: GET /repositories/{key}",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "a listed record @id dereferences to itself",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "a listed record @id opens in a browser (advisory)",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "a listed agent @id dereferences to itself",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "a listed agent @id opens in a browser (advisory)",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "a listed repository @id dereferences to itself",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "a listed repository @id opens in a browser (advisory)",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "shacl core-discovery: the entities above",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /places",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /places/912324",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /rules",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /rules/912155",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /activities",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /activities/910375",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /places/flat",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "every activity body is JSON (§6)",
+      "http": "n=25"
+    },
+    {
+      "status": "PASS",
+      "check": "@type is rico:Activity, in the list too (§6.1)",
+      "http": "n=25"
+    },
+    {
+      "status": "PASS",
+      "check": "production: results, participant, DateRange (§6.2)",
+      "http": "n=25"
+    },
+    {
+      "status": "PASS",
+      "check": "accumulation: results and DateRange (§6.3)",
+      "http": "n=25"
+    },
+    {
+      "status": "PASS",
+      "check": "every activity has a DateRange (§6.4)",
+      "http": "n=25"
+    },
+    {
+      "status": "PASS",
+      "check": "participants are Agent types (§6.5)",
+      "http": "n=25"
+    },
+    {
+      "status": "PASS",
+      "check": "results are record resources or instantiations (§6.6)",
+      "http": "n=25"
+    },
+    {
+      "status": "SKIP (needs a graph walk)",
+      "check": "activity reachable from a record (§6.7)",
+      "http": "--"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /instantiations",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /instantiations/910871",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /functions",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /functions/910067",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /relation-types",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /graph?uri=https%3A%2F%2Fw3id.org%2Fopenric%2Fplace%2F912324&depth=1",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "graph root is the seed's API @id (invariant 7)",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "a record or agent node dereferences to itself (invariant 7)",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "every node type is a RiC-O or OpenRiC class (invariant 5)",
+      "http": "54 nodes"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /sparql?query=SELECT%20%2A%20WHERE%20%7B%20%3Fs%20%3Fp%20%3Fo%20%7D%20LIMIT%201",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /sparql/info",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "listed entities are in the SPARQL dataset (advisory)",
+      "http": "10 of 10"
+    },
+    {
+      "status": "PASS",
+      "check": "question: what is this record called? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "question: which record set is this record in? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "question: what lies two levels below a record set? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "question: who created this record? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "question: who holds this record? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "question: when was this record made? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "question: what is this record about? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "question: is there a copy I can see or use? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "question: what activity produced this record, and who took part? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "question: what is this person or body called? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "question: which records did this agent create? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "question: which place lies within which? (advisory)",
+      "http": "answered"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI Identify",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI ListMetadataFormats",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI ListSets",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI ListIdentifiers metadataPrefix=oai_dc",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI ListRecords metadataPrefix=oai_dc",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI ListRecords metadataPrefix=rico_ld",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI badVerb envelope",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI GetRecord metadataPrefix=oai_dc&identifier=oai:ric.openric.org:553",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI GetRecord metadataPrefix=rico_ld&identifier=oai:ric.openric.org:553",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "rico_ld wrapper and JSON-LD",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "shacl core-discovery: a rico_ld document",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /records/{key}/export (JSON-LD @graph)",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /records/{key}/export?format=ttl and rdf",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "export: one triple set in the three formats",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /records/{missing}/export is a 404 problem",
+      "http": "404"
+    },
+    {
+      "status": "SKIP",
+      "check": "create/update/delete round trip",
+      "http": "no-key"
+    }
+  ]
+}
