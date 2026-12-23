@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.19.7 — 2026-12-23
+
+- Conformance: verified against spec v0.64.0 (read-only probe, 23 December 2026: 80 passed, 0 failed, 2 skipped); declares Digital Object Linkage 0.9.0
 ## v0.19.6 — 2026-12-23
 
 - Security: league/commonmark 2.11.1 (GHSA-3jp3-hwvj-8g9p)
