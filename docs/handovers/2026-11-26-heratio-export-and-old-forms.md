@@ -100,3 +100,13 @@ Still open there: the roughly 70 older names. OpenRiC's guidance, given the same
 ## What comes back to OpenRiC
 
 For each of 1a, 1b and 1c: confirmed and fixed (the commit, the tests and any help change), or refuted (the evidence). For section 2: an answer per form from each of heratio-dev and archive. OpenRiC records the answers in the drift log and in the removal plan's "Before v0.63.0" section.
+
+### 3f. OpenRiC's own check, 23 December 2026
+
+OpenRiC probed heratio.org read-only with `conformance/probe.sh` from spec main at v0.63.0 (commit 5e21414), with `pyshacl` installed, so the SHACL checks ran rather than being skipped. The run gave 37 passed, 25 failed and 18 skipped.
+
+- **The three findings (3a, 3b, 3c): closed on what the probe can see.** The records, agents and repositories that `GET /records`, `/agents` and `/repositories` list pass the Core Discovery shapes with no violation. As in 3e, access text and mandates did not appear in the sample, so 3a and 3c still rest on Heratio's test.
+- **Most failures are not these findings.** `GET /api/ric/v1/` on heratio.org declares no `openric_conformance` block, so it claims no OpenRiC profile and no spec version. The failed checks are the API contract: list envelopes (`openric:total`), the error and record schemas, `@id` dereferencing, the export endpoints, OAI `rico_ld` wrapping, and Provenance and Event shapes. They only count if Heratio decides to claim a profile.
+- **New for heratio-dev: graph identifiers use the old host.** Graph nodes name `https://ric.theahg.co.za/ric/...` (for example `/ric/place/912324`, `/ric/recordset/553`). That host only redirects since 17 December. Invariant 7 (the root is the seed's API `@id`) and invariant 5 (node types such as `QubitFeedback` and `QubitRequestToPublish` that are not RiC-O or OpenRiC classes) fail for that reason. This is Heratio's to decide and fix.
+
+Passed to heratio-dev on 23 December 2026. OpenRiC makes no change.
