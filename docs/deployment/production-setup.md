@@ -1,6 +1,6 @@
 # Production deployment checklist
 
-How the reference service at ric.theahg.co.za is set up, and what to check after any change to it. The values are the real ones for this host; another deployment substitutes its own. Secrets live only in `.env` and never in the repository.
+How the reference service at ric.openric.org is set up (since 17 December 2026; ric.theahg.co.za only redirects there permanently, path included), and what to check after any change to it. The values are the real ones for this host; another deployment substitutes its own. Secrets live only in `.env` and never in the repository.
 
 ## 1. Environment (`.env`)
 
@@ -28,7 +28,7 @@ Changing `APP_ENV` does not affect artisan: `bin/release` runs no artisan comman
 
 ## 2. Web server (nginx)
 
-The site file is `/etc/nginx/sites-enabled/ric.theahg.co.za.conf`; the copy in `deploy/ric.theahg.co.za.conf` is the reference.
+The site file is `/etc/nginx/sites-enabled/ric.openric.org.conf`; the copy in `deploy/ric.openric.org.conf` is the reference. The old host keeps its own site file, `deploy/ric.theahg.co.za.conf`, which does nothing but redirect.
 
 - Port 80 answers every request with a 301 to HTTPS.
 - TLS uses the Let's Encrypt certificate for theahg.co.za, renewed by Certbot.
@@ -68,7 +68,7 @@ To see how current the public graph is, read `sparql_graph` in the service descr
 
 `/api/ric/v1/health` lists every scheduled command under `scheduled`, with `last_success` and `stale` (true when it has not succeeded for 30 hours, or never has). It is recorded in `storage/app/openric-schedule/last-success.json` each time a scheduled command exits with 0, from v0.18.13.
 
-Something outside the host reads these too, because a scheduler that stops cannot report itself (it stopped silently from 28 September to 27 November 2026). The GitHub workflow `freshness.yml` in `openric/service` runs `bin/check-freshness` against the live service at 07:15 and 19:15 SAST. It fails, naming each cause, when the service does not answer, `/health` is not `ok`, a scheduled command is stale or has never succeeded, or `sparql_graph` is stale. GitHub emails a failed scheduled run to the person who last changed the workflow's schedule (Dr Johan Pieterse), and the run shows red on the repository's Actions page. Run it yourself at any time with `BASE=https://ric.theahg.co.za/api/ric/v1 bin/check-freshness`, or from the Actions page with "Run workflow". GitHub pauses scheduled workflows after 60 days with no commit to the repository, and the Actions page then says so: re-enable it there.
+Something outside the host reads these too, because a scheduler that stops cannot report itself (it stopped silently from 28 September to 27 November 2026). The GitHub workflow `freshness.yml` in `openric/service` runs `bin/check-freshness` against the live service at 07:15 and 19:15 SAST. It fails, naming each cause, when the service does not answer, `/health` is not `ok`, a scheduled command is stale or has never succeeded, or `sparql_graph` is stale. GitHub emails a failed scheduled run to the person who last changed the workflow's schedule (Dr Johan Pieterse), and the run shows red on the repository's Actions page. Run it yourself at any time with `BASE=https://ric.openric.org/api/ric/v1 bin/check-freshness`, or from the Actions page with "Run workflow". GitHub pauses scheduled workflows after 60 days with no commit to the repository, and the Actions page then says so: re-enable it there.
 
 Stale means no success for 30 hours. When the check fails, read `storage/logs/schedule.log` for the run, then `storage/logs/laravel-*.log`; a graph rebuild whose check failed keeps the old graph and raises a Workbench notification.
 
@@ -170,12 +170,13 @@ SPARQL (`/api/ric/v1/sparql`) answers from its own dataset only: from v0.18.9 a 
 ## 8. Checks after a deployment
 
 ```
-curl -sI http://ric.theahg.co.za/ | head -1                                   # 301
-curl -sI https://ric.theahg.co.za/api/ric/v1/ | grep -ci x-frame-options        # 1
-curl -s https://ric.theahg.co.za/api/ric/v1/ | jq -c '{version, spec: .openric_conformance.spec_version}'
-curl -s https://ric.theahg.co.za/api/ric/v1/ | jq -c .sparql_graph                  # stale: false
-curl -s https://ric.theahg.co.za/api/ric/v1/health | jq -c .scheduled              # each stale: false after its first run
-curl -s -o /dev/null -w '%{http_code}\n' -X DELETE https://ric.theahg.co.za/api/ric/v1/places/1   # 401
+curl -sI http://ric.openric.org/ | head -1                                    # 301
+curl -sI https://ric.theahg.co.za/api/ric/v1/ | grep -i '^location'          # https://ric.openric.org/api/ric/v1/
+curl -sI https://ric.openric.org/api/ric/v1/ | grep -ci x-frame-options        # 1
+curl -s https://ric.openric.org/api/ric/v1/ | jq -c '{version, spec: .openric_conformance.spec_version}'
+curl -s https://ric.openric.org/api/ric/v1/ | jq -c .sparql_graph                  # stale: false
+curl -s https://ric.openric.org/api/ric/v1/health | jq -c .scheduled              # each stale: false after its first run
+curl -s -o /dev/null -w '%{http_code}\n' -X DELETE https://ric.openric.org/api/ric/v1/places/1   # 401
 systemctl show php8.3-fpm | grep ReadWritePaths                                # includes OpenRiC
 /usr/share/nginx/openric-spec/conformance/probe.sh                             # read-only conformance probe
 ```
