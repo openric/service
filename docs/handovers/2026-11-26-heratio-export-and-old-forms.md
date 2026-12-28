@@ -110,3 +110,13 @@ OpenRiC probed heratio.org read-only with `conformance/probe.sh` from spec main 
 - **New for heratio-dev: graph identifiers use the old host.** Graph nodes name `https://ric.theahg.co.za/ric/...` (for example `/ric/place/912324`, `/ric/recordset/553`). That host only redirects since 17 December. Invariant 7 (the root is the seed's API `@id`) and invariant 5 (node types such as `QubitFeedback` and `QubitRequestToPublish` that are not RiC-O or OpenRiC classes) fail for that reason. This is Heratio's to decide and fix.
 
 Passed to heratio-dev on 23 December 2026. OpenRiC makes no change.
+
+### 3g. OpenRiC's check at specification v0.64.0, 28 December 2026
+
+OpenRiC probed heratio.org again, read-only, with `conformance/probe.sh` from spec main at v0.64.0 (commit f3f6024) and `pyshacl` installed. The run gave 35 passed, 26 failed and 19 skipped ([result](2026-12-28-heratio-probe-v0.64.0.json)), against 37, 25 and 18 on 23 December.
+
+- **The three findings (3a, 3b, 3c) stay closed on what the probe can see.** `shacl core-discovery: the entities above` passes.
+- **New for heratio-dev: a listed record that does not resolve.** The first item of `GET /api/ric/v1/records` is `https://heratio.org/informationobject/kc4x-45tz-em84` (identifier `dem001`, `rico:title` null). `GET /api/ric/v1/records/kc4x-45tz-em84` answers 404 `{"error":"Record not found"}`, and so does its page. The list offers what the record route will not serve: a draft or deleted description in the list, or a list that reads differently from the record route. The other records checked (`title-of-object`, `duck-duck-go`) resolve. This is the one check that moved from pass to fail.
+- **Unchanged since 23 December:** no `openric_conformance` block in `GET /`, list envelopes in `ric:total` / `ric:items` rather than `openric:total`, the error and record schemas, `@id` dereferencing, the export endpoints (404), OAI `rico_ld` wrapping, the production, accumulation and DateRange checks, and graph identifiers under `https://ric.theahg.co.za/ric/...`, which fail invariants 5 and 7. They count only if Heratio claims a profile.
+
+Passed to Heratio on 28 December 2026. OpenRiC makes no change.

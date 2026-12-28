@@ -1,0 +1,422 @@
+{
+  "schema": "openric-probe-result/1",
+  "run_at": "2026-12-28T14:51:27Z",
+  "probe_revision": "unknown",
+  "base": "https://heratio.org/api/ric/v1",
+  "profiles": [],
+  "writes_attempted": false,
+  "verdict": "fail",
+  "counts": {
+    "pass": 35,
+    "fail": 26,
+    "skip": 19
+  },
+  "service": {
+    "name": "RIC-O Linked Data API",
+    "version": "1.0",
+    "spec_version": null,
+    "declared": []
+  },
+  "results": [
+    {
+      "status": "PASS",
+      "check": "GET /",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /health",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /vocabulary",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /autocomplete?q=a&limit=1",
+      "http": "200"
+    },
+    {
+      "status": "FAIL (shape)",
+      "check": "GET /records",
+      "http": "200"
+    },
+    {
+      "status": "FAIL",
+      "check": "GET /records/kc4x-45tz-em84",
+      "http": "404"
+    },
+    {
+      "status": "FAIL (shape)",
+      "check": "GET /agents",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /agents/pieterse-fonds",
+      "http": "200"
+    },
+    {
+      "status": "FAIL (shape)",
+      "check": "GET /repositories",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /repositories/the-archive-and-heritage-group",
+      "http": "200"
+    },
+    {
+      "status": "FAIL (invalid)",
+      "check": "schema service-description: GET /",
+      "http": "(root): 'openric_conformance' is a required property"
+    },
+    {
+      "status": "PASS",
+      "check": "schema vocabulary: GET /vocabulary",
+      "http": "ok"
+    },
+    {
+      "status": "FAIL (invalid)",
+      "check": "schema list: GET /records",
+      "http": "(root): 'openric:total' is a required property"
+    },
+    {
+      "status": "FAIL (invalid)",
+      "check": "schema list: GET /agents",
+      "http": "(root): 'openric:total' is a required property"
+    },
+    {
+      "status": "FAIL (invalid)",
+      "check": "schema list: GET /repositories",
+      "http": "(root): 'openric:total' is a required property"
+    },
+    {
+      "status": "PASS",
+      "check": "schema autocomplete: GET /autocomplete?q=ab",
+      "http": "ok"
+    },
+    {
+      "status": "FAIL (invalid)",
+      "check": "schema error: GET /records/no-such-key-0",
+      "http": "(root): 'type' is a required property"
+    },
+    {
+      "status": "FAIL (invalid)",
+      "check": "schema record: GET /records/{key}",
+      "http": "(root): '@id' is a required property"
+    },
+    {
+      "status": "PASS",
+      "check": "schema agent: GET /agents/{key}",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "schema repository: GET /repositories/{key}",
+      "http": "ok"
+    },
+    {
+      "status": "FAIL",
+      "check": "a listed record @id dereferences to itself",
+      "http": "https://heratio.org/informationobject/kc4x-45tz-em84 -> no @id (404)"
+    },
+    {
+      "status": "SKIP (advisory: 404)",
+      "check": "a listed record @id opens in a browser (advisory)",
+      "http": "404"
+    },
+    {
+      "status": "FAIL",
+      "check": "a listed agent @id dereferences to itself",
+      "http": "https://heratio.org/actor/pieterse-fonds -> no @id (404)"
+    },
+    {
+      "status": "SKIP (advisory: 404)",
+      "check": "a listed agent @id opens in a browser (advisory)",
+      "http": "404"
+    },
+    {
+      "status": "FAIL",
+      "check": "a listed repository @id dereferences to itself",
+      "http": "https://heratio.org/repository/the-archive-and-heritage-group -> no @id (200)"
+    },
+    {
+      "status": "PASS",
+      "check": "a listed repository @id opens in a browser (advisory)",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "shacl core-discovery: the entities above",
+      "http": "ok"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /places",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /places/912324",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /rules",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /rules/912155",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /activities",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /activities/910375",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /places/flat",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "every activity body is JSON (§6)",
+      "http": "n=25"
+    },
+    {
+      "status": "PASS",
+      "check": "@type is rico:Activity, in the list too (§6.1)",
+      "http": "n=25"
+    },
+    {
+      "status": "FAIL",
+      "check": "production: results, participant, DateRange (§6.2) - e.g. 910375 ",
+      "http": "n=25"
+    },
+    {
+      "status": "FAIL",
+      "check": "accumulation: results and DateRange (§6.3) - e.g. 910441 ",
+      "http": "n=25"
+    },
+    {
+      "status": "FAIL",
+      "check": "every activity has a DateRange (§6.4) - e.g. 910375 ",
+      "http": "n=25"
+    },
+    {
+      "status": "PASS",
+      "check": "participants are Agent types (§6.5)",
+      "http": "n=25"
+    },
+    {
+      "status": "PASS",
+      "check": "results are record resources or instantiations (§6.6)",
+      "http": "n=25"
+    },
+    {
+      "status": "SKIP (needs a graph walk)",
+      "check": "activity reachable from a record (§6.7)",
+      "http": "--"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /instantiations",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /instantiations/910871",
+      "http": "200"
+    },
+    {
+      "status": "FAIL (shape)",
+      "check": "GET /functions",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /functions/912405",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /relation-types",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "GET /graph?uri=https%3A%2F%2Fheratio.org%2Fplace%2F912324&depth=1",
+      "http": "200"
+    },
+    {
+      "status": "FAIL",
+      "check": "graph root is the seed's API @id (invariant 7)",
+      "http": "https://ric.theahg.co.za/ric/place/912324"
+    },
+    {
+      "status": "FAIL",
+      "check": "a record or agent node dereferences to itself (invariant 7)",
+      "http": "https://ric.theahg.co.za/ric/recordset/553 -> https://ric.theahg.co.za/ric/informationobject/title-of-object (200)"
+    },
+    {
+      "status": "FAIL",
+      "check": "every node type is a RiC-O or OpenRiC class (invariant 5)",
+      "http": "Place (none) RecordSet Activity Instantiation QubitFeedback QubitRequestToPublish CorporateBody Person QubitRights"
+    },
+    {
+      "status": "SKIP (no key)",
+      "check": "GET /sparql?query=SELECT%20%2A%20WHERE%20%7B%20%3Fs%20%3Fp%20%3Fo%20%7D%20LIMIT%201",
+      "http": "401"
+    },
+    {
+      "status": "SKIP (404)",
+      "check": "GET /sparql/info",
+      "http": "404"
+    },
+    {
+      "status": "SKIP (no SPARQL answer)",
+      "check": "listed entities are in the SPARQL dataset (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: what is this record called? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: which record set is this record in? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: what lies two levels below a record set? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: who created this record? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: who holds this record? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: when was this record made? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: what is this record about? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: is there a copy I can see or use? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: what activity produced this record, and who took part? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: what is this person or body called? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: which records did this agent create? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "SKIP (advisory: the endpoint gave no ASK answer)",
+      "check": "question: which place lies within which? (advisory)",
+      "http": "--"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI Identify",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI ListMetadataFormats",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI ListSets",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI ListIdentifiers metadataPrefix=oai_dc",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI ListRecords metadataPrefix=oai_dc",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI ListRecords metadataPrefix=rico_ld",
+      "http": "200"
+    },
+    {
+      "status": "PASS",
+      "check": "OAI badVerb envelope",
+      "http": "200"
+    },
+    {
+      "status": "FAIL",
+      "check": "OAI GetRecord metadataPrefix=oai_dc&identifier=oai:heratio.org:1",
+      "http": "200"
+    },
+    {
+      "status": "FAIL",
+      "check": "OAI GetRecord metadataPrefix=rico_ld&identifier=oai:heratio.org:1",
+      "http": "200"
+    },
+    {
+      "status": "FAIL (invalid)",
+      "check": "rico_ld wrapper and JSON-LD",
+      "http": "no <metadata><rico:Record><openricx:jsonld> (Export-Only 3.1"
+    },
+    {
+      "status": "FAIL (shape)",
+      "check": "GET /records/{key}/export (JSON-LD @graph)",
+      "http": "404"
+    },
+    {
+      "status": "FAIL (content type)",
+      "check": "GET /records/{key}/export?format=ttl and rdf",
+      "http": "404/404"
+    },
+    {
+      "status": "FAIL (not a problem+json 404)",
+      "check": "GET /records/{missing}/export is a 404 problem",
+      "http": "404"
+    },
+    {
+      "status": "SKIP",
+      "check": "create/update/delete round trip",
+      "http": "no-key"
+    }
+  ]
+}
