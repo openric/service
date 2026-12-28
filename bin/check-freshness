@@ -35,6 +35,19 @@ if [[ -n "${desc:-}" ]]; then
   [[ $(jq -r '.sparql_graph.stale' <<<"$desc") == false ]] || problems+=("the SPARQL graph is stale or unreported (built $(jq -r '.sparql_graph.built_at // "unknown"' <<<"$desc"), checked $(jq -r '.sparql_graph.checked_at // "unknown"' <<<"$desc"))")
 fi
 
+# A route that reads the database, and a built asset: a file the web server cannot read (the 600 files of 23 December
+# 2026) breaks these while /health and / still answer.
+SITE="${SITE:-${BASE%/api/ric/v1}}"
+code=$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' -H 'Accept: application/json' "$BASE/agents?limit=1")
+[[ $code == 200 ]] || problems+=("GET /agents?limit=1 answered $code")
+asset=$(curl -sf --retry 3 --max-time 20 "$SITE/build/manifest.json" | jq -r '[.[] | .file? // empty] | first // empty' 2>/dev/null)
+if [[ -z $asset ]]; then
+  problems+=("GET /build/manifest.json named no built asset")
+else
+  code=$(curl -s -o /dev/null --max-time 20 -w '%{http_code}' "$SITE/build/$asset")
+  [[ $code == 200 ]] || problems+=("GET /build/$asset answered $code")
+fi
+
 if [[ ${#problems[@]} -gt 0 ]]; then
   echo "STALE: $BASE"
   printf '  - %s\n' "${problems[@]}"
