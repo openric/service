@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.19.8 — 2026-12-28
+
+- Security: league/commonmark 2.12.0 and nesbot/carbon 3.17.0
 ## v0.19.7 — 2026-12-23
 
 - Conformance: verified against spec v0.64.0 (read-only probe, 23 December 2026: 80 passed, 0 failed, 2 skipped); declares Digital Object Linkage 0.9.0
