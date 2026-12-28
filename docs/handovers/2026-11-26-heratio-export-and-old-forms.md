@@ -120,3 +120,5 @@ OpenRiC probed heratio.org again, read-only, with `conformance/probe.sh` from sp
 - **Unchanged since 23 December:** no `openric_conformance` block in `GET /`, list envelopes in `ric:total` / `ric:items` rather than `openric:total`, the error and record schemas, `@id` dereferencing, the export endpoints (404), OAI `rico_ld` wrapping, the production, accumulation and DateRange checks, and graph identifiers under `https://ric.theahg.co.za/ric/...`, which fail invariants 5 and 7. They count only if Heratio claims a profile.
 
 Passed to Heratio on 28 December 2026. OpenRiC makes no change.
+
+Fixed the same day in Heratio v1.182.36: kc4x-45tz-em84 is the synthetic root description (information_object 1). The record route already refused it, and the list's published filter now leaves it out too. Checked by OpenRiC: `ric:total` 590, first item `title-of-object`.
