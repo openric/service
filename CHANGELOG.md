@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.19.9 — 2026-12-29
+
+- Security: egulias/email-validator 4.0.7
 ## v0.19.8 — 2026-12-28
 
 - Security: league/commonmark 2.12.0 and nesbot/carbon 3.17.0
