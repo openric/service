@@ -122,3 +122,29 @@ OpenRiC probed heratio.org again, read-only, with `conformance/probe.sh` from sp
 Passed to Heratio on 28 December 2026. OpenRiC makes no change.
 
 Fixed the same day in Heratio v1.182.36: kc4x-45tz-em84 is the synthetic root description (information_object 1). The record route already refused it, and the list's published filter now leaves it out too. Checked by OpenRiC: `ric:total` 590, first item `title-of-object`.
+
+### 3h. Closing list, 29 December 2026
+
+OpenRiC probed heratio.org again after Heratio v1.182.36, read-only, with spec main at v0.64.0 (commit f3f6024) and `pyshacl`. The run gave 41 passed, 21 failed and 19 skipped ([result](2026-12-29-heratio-probe-v0.64.0.json)), against 35, 26 and 19 on 28 December. The root-record fix cleared five more checks than the one it was made for: the record route, the record schema, OAI GetRecord in both formats (the OAI list no longer starts with the root, `oai:heratio.org:1`) and the export routes. Each remaining failure is listed below with its owner.
+
+**Heratio defects (heratio-dev), whether or not Heratio claims a profile: 7 checks**
+
+- Listed `@id`s do not resolve: `https://heratio.org/informationobject/title-of-object` and `https://heratio.org/actor/pieterse-fonds` answer 404. `https://heratio.org/repository/the-archive-and-heritage-group` answers 200 with a page, but has no JSON with an `@id` (3 checks).
+- Graph identifiers are under `https://ric.theahg.co.za/ric/...`, a host that has only redirected since 17 December, so the graph root is not the seed's API `@id` and a node does not dereference to itself (invariant 7, 2 checks).
+- The graph carries AtoM's internal classes `QubitFeedback`, `QubitRequestToPublish` and `QubitRights` as node types, which are neither RiC-O nor OpenRiC classes (invariant 5, 1 check).
+- `GET /records/{key}/export` gives different triple sets in its three formats: the RDF/XML holds 5 triples, fewer than the JSON-LD and Turtle (1 check, new now the route answers).
+
+**Heratio data, for Dr Johan Pieterse to decide: 3 checks**
+
+- Productions without a participant or a DateRange, accumulations without a DateRange, and activities without a DateRange (§6.2-§6.4, for example activities 910375 and 910441). Whether to supply participants and dates is the open decision in the OpenRiC plan.
+
+**Only if Heratio claims an OpenRiC profile (heratio-dev's choice): 11 checks**
+
+- No `openric_conformance` block in `GET /api/ric/v1/` (1).
+- The list envelope uses `ric:total` and `ric:items`, not `openric:total` and `openric:items`, on records, agents, repositories and functions (4 shape and 3 schema checks).
+- An unknown record answers `{"error": ...}`, not a problem document with `type` (1); a missing record's export answers 404 without one (1).
+- OAI `rico_ld` records are not wrapped as `<metadata><rico:Record><openricx:jsonld>` (Export-Only 3.1, 1).
+
+**OpenRiC's probe or specification: none.** No failure traced back to the probe or the shapes.
+
+Passed to heratio-dev on 29 December 2026. OpenRiC makes no change.
