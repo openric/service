@@ -9,7 +9,7 @@
 
 An open-source Records in Contexts (RiC-O) service. Laravel 13 backend with Apache Jena Fuseki as the RDF store.
 
-This is the reference implementation of the [OpenRiC specification](https://openric.org), running at [ric.openric.org](https://ric.openric.org), maintained by Dr Johan Pieterse, The Archive and Heritage Digital Commons Group. Since 16 December 2026 it has its own database, `openric_reference`, separate from Heratio, the group's GLAM platform. The [OpenRiC Workspace](https://github.com/openric/workspace) is a separate application that implements the specification on its own.
+This is the reference implementation of the [OpenRiC specification](https://openric.org), running at [ric.openric.org](https://ric.openric.org), maintained by Dr Johan Pieterse, The Archive and Heritage Digital Commons Group. Since 16 December 2026 it has its own database, `openric_reference`, separate from Heratio, the group's GLAM platform. [RelaRiC](https://github.com/openric/relaric) (formerly OpenRiC Workspace, [www.relaric.com](https://www.relaric.com/)) is a separate application that implements the specification on its own.
 
 ## Repository layout
 
