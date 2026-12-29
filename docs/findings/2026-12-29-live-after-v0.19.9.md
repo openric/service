@@ -21,4 +21,4 @@ The database route and the built asset are the two requests added to the freshne
 ## Notes
 
 - v0.19.9's `composer install` stopped at `package:discover`, because `bootstrap/cache` gave the deploying account no write access (its ACL gave the owning group read only). The packages were installed and nothing changed for readers. Dr Johan Pieterse added the account to the ACL the same morning, and the install then finished.
-- The freshness check compares the version only when `EXPECT_VERSION` is given; the scheduled run does not give it. That gap stays open.
+- The scheduled freshness run already compares the version: it passes `EXPECT_VERSION` from `version.json` on `main`, which each release sets. No version-comparison gap remains.
