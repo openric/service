@@ -105,6 +105,16 @@ if [[ -n "$(git status --porcelain)" ]]; then
     exit 1
 fi
 
+# The deploy after a release runs composer install, whose package:discover writes
+# bootstrap/cache. On 23 and 28 December 2026 the deploying account could not
+# write there (its ACL gave read only) and the install stopped. Refuse a release
+# the same account could not deploy.
+if [[ ! -w bootstrap/cache ]]; then
+    printf "${RED}Error:${NC} %s cannot write bootstrap/cache, so the deploy's composer install would stop at package:discover.\n" "$(id -un)" >&2
+    printf "Give the account write access first (as root): setfacl -m u:%s:rwx bootstrap/cache\n" "$(id -un)" >&2
+    exit 1
+fi
+
 # The declared spec version must be the newest one the changelog says was
 # verified, counting this release's own description: SpecVersionPinTest fails
 # otherwise, as it did on 18 December 2026 when a raise went out ahead of its

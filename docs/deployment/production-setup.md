@@ -54,6 +54,8 @@ ReadWritePaths=/usr/share/nginx/OpenRiC/storage
 ReadWritePaths=/usr/share/nginx/OpenRiC/bootstrap/cache
 ```
 
+The account that deploys (runs `composer install` after a release) must be able to write `bootstrap/cache`, because `package:discover` writes there. On 23 and 28 December 2026 it could not, and the install stopped. `bin/release` now refuses a release when the account running it cannot write `bootstrap/cache`, and prints the fix: `setfacl -m u:<account>:rwx bootstrap/cache`, run as root.
+
 `storage/logs` carries a default ACL for `www-data`. Do not run `php artisan` as root in this directory: a log file created by root blocks the worker until it is chowned. Use `sudo -u www-data php artisan ...`.
 
 ## 4. Code that runs
