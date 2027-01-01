@@ -148,3 +148,21 @@ OpenRiC probed heratio.org again after Heratio v1.182.36, read-only, with spec m
 **OpenRiC's probe or specification: none.** No failure traced back to the probe or the shapes.
 
 Passed to heratio-dev on 29 December 2026. OpenRiC makes no change.
+
+### 3i. State of the 7 defects, 1 January 2027
+
+OpenRiC probed heratio.org again, read-only, with spec main at v0.64.0 (commit 789d4e4, probe unchanged since c24fde8) and `pyshacl`. The run gave 47 passed, 16 failed and 18 skipped ([result](2027-01-01-heratio-probe-v0.64.0.json)), against 41, 21 and 19 on 29 December.
+
+**Of the 7 Heratio defects, 5 are fixed and 2 still fail:**
+
+- Fixed: listed `@id`s now dereference to themselves for a record, an agent and a repository (3 checks), and a record's `@id` opens in a browser.
+- Fixed: the graph root is the seed's API `@id` (invariant 7, 1 of 2 checks). Graph identifiers are now under `https://heratio.org/ric/...`, no longer under the redirecting host.
+- Fixed: `GET /records/{key}/export` gives one triple set in its three formats.
+- Still failing, new cause: a graph node does not dereference to itself (invariant 7). `https://heratio.org/ric/recordset/553` answers 303 to `https://heratio.org/api/ric/v1/records/title-of-object`, whose `@id` is `https://heratio.org/ric/informationobject/title-of-object`: the graph and the record name the same unit by two different IRIs.
+- Still failing, new cause: node types (invariant 5). AtoM's `Qubit*` classes are gone, but types are now bare names (`Place`, `RecordSet`, `Activity`, `Instantiation`, `CorporateBody`, `Person`) where Graph Primitives §3.2 requires the `rico:` prefix (`rico:Person`).
+
+**Unchanged:** the 3 data checks for Dr Johan Pieterse (§6.2-§6.4, activities 910375 and 910441), and the 11 that count only if Heratio claims a profile.
+
+**OpenRiC's probe or specification: none.**
+
+Passed to heratio-dev on 1 January 2027. OpenRiC makes no change.
